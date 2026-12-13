@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,26 +35,31 @@
     transform: translateY(-8px);
     background: rgba(255,255,255,0.15);
   }
+  a.card {
+    text-decoration: none;
+    color: inherit;
+  }
   footer { margin: auto 0 30px; color: rgba(255,255,255,0.5); }
 </style>
 </head>
 <body>
-  <h1>Привет! 👋</h1>
-  <p>Это мой первый сайт, который я сделал сам.</p>
+  <h1>Hello! 👋</h1>
+  <p>This is my first website, made by myself.</p>
   <div class="cards">
-    <div class="card">
+    <a class="card" href="https://en.wikipedia.org/wiki/Open-source_intelligence" target="_blank">
       <h3>Osint</h3>
       <p>Open Source Intelligence: collecting and analyzing public information.</p>
-    </div>
-    <div class="card">
+    </a>
+    <a class="card" href="https://en.wikipedia.org/wiki/Cybersecurity" target="_blank">
       <h3>Cybersecurity</h3>
       <p>Protecting systems, networks and data from digital attacks.</p>
-    </div>
-    <div class="card">
+    </a>
+    <a class="card" href="https://en.wikipedia.org/wiki/Cryptocurrency" target="_blank">
       <h3>Cryptocurrency</h3>
       <p>Blockchain, Bitcoin and digital assets I'm exploring.</p>
-    </div>
+    </a>
   </div>
-  <footer>2026 — Мой первый сайт на GitHub</footer>
+  <footer>2026 — My first website on GitHub</footer>
 </body>
 </html>
+
