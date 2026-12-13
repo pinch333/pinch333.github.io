@@ -14,6 +14,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-x: hidden;
+  }
+  #matrix {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    opacity: 0.25;
   }
   h1 { margin-top: 80px; font-size: 42px; }
   .cards {
@@ -43,6 +51,7 @@
 </style>
 </head>
 <body>
+<canvas id="matrix"></canvas>
   <h1>Hello! 👋</h1>
   <p>This is my first website, made by myself.</p>
   <div class="cards">
@@ -60,5 +69,39 @@
     </a>
   </div>
   <footer>2026 — My first website on GitHub</footer>
+<script>
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  const chars = '01ABCDEF#$%&';
+  let columns, drops;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    columns = Math.floor(canvas.width / 20);
+    drops = [];
+    for (let i = 0; i < columns; i++) {
+      drops[i] = Math.random() * -100;
+    }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  setInterval(() => {
+    ctx.fillStyle = 'rgba(13, 20, 40, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '16px monospace';
+    for (let i = 0; i < columns; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillStyle = '#0f6';
+      ctx.fillText(char, i * 20, drops[i] * 20);
+      if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }, 50);
+</script>
 </body>
 </html>
+
