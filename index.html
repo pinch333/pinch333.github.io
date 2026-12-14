@@ -8,7 +8,7 @@
 <title>pinch333</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
@@ -19,8 +19,8 @@
     --card-hover: rgba(255,255,255,0.18);
     --btn-bg: rgba(255,255,255,0.1);
     --icon-color: var(--text);
-    --font-body: 'JetBrains Mono', 'Courier New', monospace;
-    --font-title: 'Orbitron', 'JetBrains Mono', monospace;
+    --font-body: 'Fira Code', 'Courier New', monospace;
+    --font-title: 'Rajdhani', 'Fira Code', sans-serif;
   }
   body.light {
     --bg: linear-gradient(135deg, #e0e7ff, #f0f4ff, #dfe9ff);
@@ -74,9 +74,10 @@
   #themeBtn:hover { transform: scale(1.1); }
   h1 {
     margin-top: 80px;
-    font-size: 42px;
+    font-size: 52px;
     font-family: var(--font-title);
-    letter-spacing: 2px;
+    font-weight: 700;
+    letter-spacing: 4px;
     text-transform: uppercase;
     animation: fadeInUp 0.8s ease-out both;
   }
@@ -108,8 +109,9 @@
   .card:nth-child(3) { animation-delay: 0.7s; }
   .card h3 {
     font-family: var(--font-title);
-    font-size: 18px;
-    letter-spacing: 1.5px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 2px;
     text-transform: uppercase;
   }
   .card::after {
@@ -163,7 +165,7 @@
   footer {
     margin: auto 0 30px;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 13px;
     animation: fadeInUp 0.8s ease-out 0.9s both;
   }
 </style>
