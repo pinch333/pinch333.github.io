@@ -14,7 +14,7 @@
     --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
     --text: #fff;
     --muted: rgba(255,255,255,0.5);
-    --card-bg: rgba(4, 10, 7, 0.55);
+    --card-bg: rgba(2, 10, 6, 0.85);
     --card-border: rgba(0, 255, 102, 0.45);
     --neon: #00ff66;
     --btn-bg: rgba(255,255,255,0.1);
@@ -26,7 +26,7 @@
     --bg: linear-gradient(135deg, #e0e7ff, #f0f4ff, #dfe9ff);
     --text: #1a1a2e;
     --muted: rgba(20,30,60,0.55);
-    --card-bg: rgba(255,255,255,0.6);
+    --card-bg: rgba(255,255,255,0.85);
     --card-border: rgba(14, 122, 62, 0.5);
     --neon: #0e7a3e;
     --btn-bg: rgba(255,255,255,0.6);
@@ -60,10 +60,6 @@
   @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(30px); }
     to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes neonPulse {
-    from { opacity: 0.35; }
-    to { opacity: 0.85; }
   }
   @keyframes blink {
     from { opacity: 1; }
@@ -103,6 +99,27 @@
     animation: fadeInUp 0.8s ease-out both;
   }
   #themeBtn:hover { transform: scale(1.1); }
+  #langBtn {
+    position: fixed;
+    top: 20px;
+    right: 88px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--btn-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.3s, background 0.3s;
+    animation: fadeInUp 0.8s ease-out both;
+  }
+  #langBtn:hover { transform: scale(1.1); border-color: var(--neon); }
   #menuBtn {
     position: fixed;
     top: 20px;
@@ -265,7 +282,7 @@
   }
   .cards {
     display: flex;
-    gap: 20px;
+    gap: 24px;
     margin: 60px 20px;
     flex-wrap: wrap;
     justify-content: center;
@@ -281,58 +298,123 @@
     position: relative;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 30px;
-    width: 260px;
+    border-radius: 10px;
+    width: 280px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-    transition: transform 0.15s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s, border-color 0.3s, box-shadow 0.3s;
   }
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    box-shadow: 0 0 22px rgba(0,255,102,0.3), inset 0 0 26px rgba(0,255,102,0.08);
-    opacity: 0.5;
-    pointer-events: none;
-    animation: neonPulse 3s ease-in-out infinite alternate;
+  .card-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(0, 255, 102, 0.07);
+    border-bottom: 1px solid var(--card-border);
   }
-  .card:nth-child(1)::before { animation-delay: 0s; }
-  .card:nth-child(2)::before { animation-delay: 1s; }
-  .card:nth-child(3)::before { animation-delay: 2s; }
-  .card:hover {
-    border-color: var(--neon);
-    box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+  body.light .card-bar {
+    background: rgba(14, 122, 62, 0.08);
   }
-  .card:hover::before {
-    opacity: 1;
-    animation: none;
-    box-shadow: 0 0 34px rgba(0,255,102,0.55), inset 0 0 34px rgba(0,255,102,0.14);
+  .card-bar .b-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
   }
-  .card h3 {
+  .card-bar .b-dot:nth-child(1) { background: #ff5f57; }
+  .card-bar .b-dot:nth-child(2) { background: #febc2e; }
+  .card-bar .b-dot:nth-child(3) { background: #28c840; }
+  .card-bar .bar-title {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .card-body {
+    padding: 22px 22px 16px;
+  }
+  .card-body h3 {
+    margin: 0 0 10px;
     font-family: var(--font-title);
     font-size: 20px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
+    color: var(--neon);
   }
+  .card-body p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .card-cmd {
+    padding: 10px 22px 16px;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 1px;
+  }
+  .card-cmd .cmd-caret {
+    display: inline-block;
+    width: 7px;
+    height: 12px;
+    margin-left: 4px;
+    background: var(--neon);
+    vertical-align: middle;
+    animation: blink 0.85s step-end infinite;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 255, 102, 0.04) 2px,
+      rgba(0, 255, 102, 0.04) 3px
+    );
+    pointer-events: none;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    z-index: 1;
+  }
+  body.light .card::before {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(14, 122, 62, 0.05) 2px,
+      rgba(14, 122, 62, 0.05) 3px
+    );
+  }
+  .card:hover::before { opacity: 1; }
   .card::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
     background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%),
-                rgba(0, 255, 102, 0.18), transparent 65%);
+                rgba(0, 255, 102, 0.15), transparent 65%);
     opacity: 0;
     transition: opacity 0.3s;
     pointer-events: none;
+    z-index: 2;
+  }
+  body.light .card::after {
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%),
+                rgba(14, 122, 62, 0.12), transparent 65%);
+  }
+  .card:hover {
+    border-color: var(--neon);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4), 0 0 24px rgba(0,255,102,0.25);
   }
   .card:hover::after { opacity: 1; }
-  a.card {
-    text-decoration: none;
-    color: inherit;
+  .card:hover .cmd-caret {
+    animation-duration: 0.4s;
   }
   .socials {
     display: flex;
@@ -439,10 +521,11 @@
   <span class="m-dot"></span><span class="m-dot"></span><span class="m-dot"></span>
 </button>
 <nav class="menu" id="menu">
-  <a href="https://github.com/pinch333?tab=repositories" target="_blank">My repositories</a>
-  <a href="https://github.com/pinch333" target="_blank">GitHub profile</a>
-  <a href="https://t.me/username" target="_blank">Telegram</a>
+  <a href="https://github.com/pinch333?tab=repositories" target="_blank" data-en="My repositories" data-ru="Мои репозитории">My repositories</a>
+  <a href="https://github.com/pinch333" target="_blank" data-en="GitHub profile" data-ru="Профиль GitHub">GitHub profile</a>
+  <a href="https://t.me/username" target="_blank" data-en="Telegram" data-ru="Телеграм">Telegram</a>
 </nav>
+<button id="langBtn" title="Switch language">RU</button>
 <button id="themeBtn" title="Switch theme">🌙</button>
   <div class="clock" id="clock">
     <span class="clock-time" id="clockTime">--:--:--</span>
@@ -456,16 +539,37 @@
   </div>
   <div class="cards" id="cards">
     <a class="card" href="https://en.wikipedia.org/wiki/Open-source_intelligence" target="_blank">
-      <h3>Osint</h3>
-      <p>Open Source Intelligence: collecting and analyzing public information.</p>
+      <div class="card-bar">
+        <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        <span class="bar-title">osint.sh</span>
+      </div>
+      <div class="card-body">
+        <h3>Osint</h3>
+        <p data-en="Open Source Intelligence: collecting and analyzing public information." data-ru="Open Source Intelligence: сбор и анализ открытой информации.">Open Source Intelligence: collecting and analyzing public information.</p>
+      </div>
+      <div class="card-cmd">&gt; run --module<span class="cmd-caret"></span></div>
     </a>
     <a class="card" href="https://en.wikipedia.org/wiki/Cybersecurity" target="_blank">
-      <h3>Cybersecurity</h3>
-      <p>Protecting systems, networks and data from digital attacks.</p>
+      <div class="card-bar">
+        <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        <span class="bar-title">security.sh</span>
+      </div>
+      <div class="card-body">
+        <h3>Cybersecurity</h3>
+        <p data-en="Protecting systems, networks and data from digital attacks." data-ru="Защита систем, сетей и данных от цифровых атак.">Protecting systems, networks and data from digital attacks.</p>
+      </div>
+      <div class="card-cmd">&gt; run --module<span class="cmd-caret"></span></div>
     </a>
     <a class="card" href="https://en.wikipedia.org/wiki/Cryptocurrency" target="_blank">
-      <h3>Cryptocurrency</h3>
-      <p>Blockchain, Bitcoin and digital assets I'm exploring.</p>
+      <div class="card-bar">
+        <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        <span class="bar-title">crypto.sh</span>
+      </div>
+      <div class="card-body">
+        <h3>Cryptocurrency</h3>
+        <p data-en="Blockchain, Bitcoin and digital assets I'm exploring." data-ru="Блокчейн, биткоин и цифровые активы, которые я изучаю.">Blockchain, Bitcoin and digital assets I'm exploring.</p>
+      </div>
+      <div class="card-cmd">&gt; run --module<span class="cmd-caret"></span></div>
     </a>
   </div>
   <div class="socials">
@@ -479,7 +583,7 @@
       <svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.51 3.55 12 3.55 12 3.55s-7.51 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.51 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
     </a>
   </div>
-  <footer>2026 — My first website on GitHub<br>visitors: <span class="visitor-count" id="visitorCount">...</span>
+  <footer><span data-en="2026 — My first website on GitHub" data-ru="2026 — Мой первый сайт на GitHub">2026 — My first website on GitHub</span><br><span data-en="visitors:" data-ru="посетители:">visitors:</span> <span class="visitor-count" id="visitorCount">...</span>
     <div class="qr-wrap" id="qrWrap" title="Click to copy link">
       <div id="qrBox"></div>
       <span class="qr-label">scan me</span>
@@ -488,6 +592,88 @@
   <div class="toast" id="toast" style="display:none">Link copied!</div>
 <script>
   const SITE_URL = 'https://pinch333.github.io/';
+
+  const langBtn = document.getElementById('langBtn');
+  let lang = localStorage.getItem('lang') || 'en';
+  const TEXTS = {
+    en: { sub: 'This is my first website, made by myself.', toast: 'Link copied!' },
+    ru: { sub: 'Это мой первый сайт, который я сделал сам.', toast: 'Ссылка скопирована!' }
+  };
+
+  const titleText = document.getElementById('titleText');
+  const subText = document.getElementById('subText');
+  const titleCaret = document.getElementById('titleCaret');
+  const subCaret = document.getElementById('subCaret');
+  const cards = document.getElementById('cards');
+
+  const TITLE = 'HELLO! \u{1F44B}';
+  let SUB = TEXTS[lang].sub;
+  let subDone = false;
+  let subInterval = null;
+
+  function typeSubtitle(text) {
+    clearInterval(subInterval);
+    subText.textContent = '';
+    subCaret.style.display = '';
+    let j = 0;
+    subInterval = setInterval(() => {
+      subText.textContent = text.slice(0, ++j);
+      if (j >= text.length) {
+        clearInterval(subInterval);
+        subCaret.style.display = 'none';
+        subDone = true;
+      }
+    }, 34);
+  }
+
+  function typeSequence() {
+    let i = 0;
+    const t = setInterval(() => {
+      titleText.textContent = TITLE.slice(0, ++i);
+      if (i >= TITLE.length) {
+        clearInterval(t);
+        setTimeout(() => {
+          titleCaret.style.display = 'none';
+          typeSubtitle(SUB);
+        }, 400);
+      }
+    }, 110);
+  }
+
+  function applyLang(ret) {
+    document.querySelectorAll('[data-en]').forEach(el => {
+      const t = el.getAttribute('data-' + lang);
+      if (t) el.textContent = t;
+    });
+    toast.textContent = TEXTS[lang].toast;
+    langBtn.textContent = lang === 'en' ? 'RU' : 'EN';
+    if (ret && subDone) typeSubtitle(TEXTS[lang].sub);
+  }
+
+  langBtn.addEventListener('click', () => {
+    playClick();
+    lang = lang === 'en' ? 'ru' : 'en';
+    localStorage.setItem('lang', lang);
+    applyLang(true);
+  });
+
+  applyLang(false);
+
+  function revealCards() {
+    cards.classList.add('shown');
+  }
+
+  if (sessionStorage.getItem('greeted')) {
+    titleText.textContent = TITLE;
+    subText.textContent = SUB;
+    titleCaret.style.display = 'none';
+    subDone = true;
+    revealCards();
+  } else {
+    sessionStorage.setItem('greeted', '1');
+    typeSequence();
+    setTimeout(revealCards, 3200);
+  }
 
   const themeBtn = document.getElementById('themeBtn');
   let isLight = localStorage.getItem('theme') === 'light';
@@ -519,49 +705,6 @@
       menuBtn.classList.remove('open');
     }
   });
-
-  const titleText = document.getElementById('titleText');
-  const subText = document.getElementById('subText');
-  const titleCaret = document.getElementById('titleCaret');
-  const subCaret = document.getElementById('subCaret');
-  const cards = document.getElementById('cards');
-
-  const TITLE = 'HELLO! \u{1F44B}';
-  const SUB = 'This is my first website, made by myself.';
-
-  function typeSequence() {
-    let i = 0;
-    const t = setInterval(() => {
-      titleText.textContent = TITLE.slice(0, ++i);
-      if (i >= TITLE.length) {
-        clearInterval(t);
-        setTimeout(() => {
-          titleCaret.style.display = 'none';
-          subCaret.style.display = '';
-          let j = 0;
-          const s = setInterval(() => {
-            subText.textContent = SUB.slice(0, ++j);
-            if (j >= SUB.length) clearInterval(s);
-          }, 34);
-        }, 400);
-      }
-    }, 110);
-  }
-
-  function revealCards() {
-    cards.classList.add('shown');
-  }
-
-  if (sessionStorage.getItem('greeted')) {
-    titleText.textContent = TITLE;
-    subText.textContent = SUB;
-    titleCaret.style.display = 'none';
-    revealCards();
-  } else {
-    sessionStorage.setItem('greeted', '1');
-    typeSequence();
-    setTimeout(revealCards, 3200);
-  }
 
   const canvas = document.getElementById('matrix');
   const ctx = canvas.getContext('2d');
@@ -611,7 +754,7 @@
     });
   });
 
-  const CLICK_WAV = 'data:audio/wav;base64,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';
+  const CLICK_WAV = 'data:audio/wav;base64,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';
 
   function playClick() {
     try {
