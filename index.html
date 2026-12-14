@@ -6,16 +6,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>pinch333</title>
 <style>
+  :root {
+    --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    --text: #fff;
+    --muted: rgba(255,255,255,0.5);
+    --card-bg: rgba(255,255,255,0.08);
+    --card-border: rgba(255,255,255,0.15);
+    --card-hover: rgba(255,255,255,0.18);
+    --btn-bg: rgba(255,255,255,0.1);
+  }
+  body.light {
+    --bg: linear-gradient(135deg, #e0e7ff, #f0f4ff, #dfe9ff);
+    --text: #1a1a2e;
+    --muted: rgba(20,30,60,0.55);
+    --card-bg: rgba(255,255,255,0.55);
+    --card-border: rgba(30,50,100,0.15);
+    --card-hover: rgba(255,255,255,0.85);
+    --btn-bg: rgba(255,255,255,0.6);
+  }
   body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
-    color: #fff;
+    background: var(--bg);
+    color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     overflow-x: hidden;
+    transition: background 0.5s, color 0.5s;
   }
   #matrix {
     position: fixed;
@@ -25,15 +44,26 @@
     opacity: 0.25;
   }
   @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
   }
+  #themeBtn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-size: 22px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--btn-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.3s, background 0.3s;
+    animation: fadeInUp 0.8s ease-out both;
+  }
+  #themeBtn:hover { transform: scale(1.1); }
   h1 {
     margin-top: 80px;
     font-size: 42px;
@@ -50,11 +80,14 @@
     justify-content: center;
   }
   .card {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.15);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
     border-radius: 14px;
     padding: 30px;
     width: 260px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
     transition: transform 0.3s, background 0.3s;
     animation: fadeInUp 0.8s ease-out both;
   }
@@ -63,7 +96,7 @@
   .card:nth-child(3) { animation-delay: 0.7s; }
   .card:hover {
     transform: translateY(-8px);
-    background: rgba(255,255,255,0.15);
+    background: var(--card-hover);
   }
   a.card {
     text-decoration: none;
@@ -71,13 +104,14 @@
   }
   footer {
     margin: auto 0 30px;
-    color: rgba(255,255,255,0.5);
+    color: var(--muted);
     animation: fadeInUp 0.8s ease-out 0.9s both;
   }
 </style>
 </head>
 <body>
 <canvas id="matrix"></canvas>
+<button id="themeBtn" title="Switch theme">🌙</button>
   <h1>Hello! 👋</h1>
   <p>This is my first website, made by myself.</p>
   <div class="cards">
@@ -96,6 +130,21 @@
   </div>
   <footer>2026 — My first website on GitHub</footer>
 <script>
+  const themeBtn = document.getElementById('themeBtn');
+  let isLight = localStorage.getItem('theme') === 'light';
+  applyTheme();
+
+  themeBtn.addEventListener('click', () => {
+    isLight = !isLight;
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    applyTheme();
+  });
+
+  function applyTheme() {
+    document.body.classList.toggle('light', isLight);
+    themeBtn.textContent = isLight ? '☀️' : '🌙';
+  }
+
   const canvas = document.getElementById('matrix');
   const ctx = canvas.getContext('2d');
   const chars = '01ABCDEF#$%&';
@@ -114,12 +163,12 @@
   window.addEventListener('resize', resize);
 
   setInterval(() => {
-    ctx.fillStyle = 'rgba(13, 20, 40, 0.08)';
+    ctx.fillStyle = isLight ? 'rgba(240, 244, 255, 0.08)' : 'rgba(13, 20, 40, 0.08)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.font = '16px monospace';
     for (let i = 0; i < columns; i++) {
       const char = chars[Math.floor(Math.random() * chars.length)];
-      ctx.fillStyle = '#0f6';
+      ctx.fillStyle = isLight ? '#2a5fb0' : '#0f6';
       ctx.fillText(char, i * 20, drops[i] * 20);
       if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
         drops[i] = 0;
@@ -130,3 +179,4 @@
 </script>
 </body>
 </html>
+
