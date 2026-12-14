@@ -15,6 +15,8 @@
     --muted: rgba(255,255,255,0.5);
     --card-bg: rgba(4, 10, 7, 0.55);
     --card-border: rgba(0, 255, 102, 0.45);
+    --bar-bg: rgba(255,255,255,0.06);
+    --bar-border: rgba(0, 255, 102, 0.25);
     --neon: #00ff66;
     --btn-bg: rgba(255,255,255,0.1);
     --icon-color: var(--text);
@@ -27,6 +29,8 @@
     --muted: rgba(20,30,60,0.55);
     --card-bg: rgba(255,255,255,0.6);
     --card-border: rgba(14, 122, 62, 0.5);
+    --bar-bg: rgba(14, 122, 62, 0.08);
+    --bar-border: rgba(14, 122, 62, 0.2);
     --neon: #0e7a3e;
     --btn-bg: rgba(255,255,255,0.6);
     --icon-color: #1a1a2e;
@@ -137,12 +141,42 @@
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 14px;
-    padding: 30px;
+    padding: 0;
     width: 260px;
+    overflow: hidden;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 8px 32px rgba(0,0,0,0.2);
     transition: transform 0.15s, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+  .card-body {
+    padding: 22px 26px 26px;
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-border);
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.red { background: #ff5f56; }
+  .dot.yellow { background: #ffbd2e; }
+  .dot.green { background: #27c93f; }
+  .term-title {
+    margin-left: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .card::before {
     content: '';
@@ -235,16 +269,34 @@
   </div>
   <div class="cards" id="cards">
     <a class="card" href="https://en.wikipedia.org/wiki/Open-source_intelligence" target="_blank">
-      <h3>Osint</h3>
-      <p>Open Source Intelligence: collecting and analyzing public information.</p>
+      <div class="term-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="term-title">pinch333@kali: ~/osint</span>
+      </div>
+      <div class="card-body">
+        <h3>Osint</h3>
+        <p>Open Source Intelligence: collecting and analyzing public information.</p>
+      </div>
     </a>
     <a class="card" href="https://en.wikipedia.org/wiki/Cybersecurity" target="_blank">
-      <h3>Cybersecurity</h3>
-      <p>Protecting systems, networks and data from digital attacks.</p>
+      <div class="term-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="term-title">pinch333@kali: ~/security</span>
+      </div>
+      <div class="card-body">
+        <h3>Cybersecurity</h3>
+        <p>Protecting systems, networks and data from digital attacks.</p>
+      </div>
     </a>
     <a class="card" href="https://en.wikipedia.org/wiki/Cryptocurrency" target="_blank">
-      <h3>Cryptocurrency</h3>
-      <p>Blockchain, Bitcoin and digital assets I'm exploring.</p>
+      <div class="term-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="term-title">pinch333@kali: ~/crypto</span>
+      </div>
+      <div class="card-body">
+        <h3>Cryptocurrency</h3>
+        <p>Blockchain, Bitcoin and digital assets I'm exploring.</p>
+      </div>
     </a>
   </div>
   <div class="socials">
