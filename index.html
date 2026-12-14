@@ -3,31 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Privacy Policy — pinch333</title>
+<title>pinch333</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a2e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%230e7a3e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23072b18'/%3E%3Cpath d='M20,42C18,22,46,22,44,42C40,36,35,33,32,33C29,33,24,36,20,42Z' fill='%231a1a2e'/%3E%3Crect x='24' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3Crect x='35' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
 <style>
   :root {
     --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
     --text: #fff;
-    --muted: rgba(255,255,255,0.55);
+    --muted: rgba(255,255,255,0.5);
     --card-bg: rgba(2, 10, 6, 0.85);
     --card-border: rgba(0, 255, 102, 0.45);
     --neon: #00ff66;
     --btn-bg: rgba(255,255,255,0.1);
+    --icon-color: var(--text);
     --font-body: 'Fira Code', 'Courier New', monospace;
     --font-title: 'Space Mono', 'Courier New', monospace;
   }
   body.light {
     --bg: linear-gradient(135deg, #e0e7ff, #f0f4ff, #dfe9ff);
     --text: #1a1a2e;
-    --muted: rgba(20,30,60,0.6);
+    --muted: rgba(20,30,60,0.55);
     --card-bg: rgba(255,255,255,0.85);
     --card-border: rgba(14, 122, 62, 0.5);
     --neon: #0e7a3e;
     --btn-bg: rgba(255,255,255,0.6);
+    --icon-color: #1a1a2e;
   }
   body {
     margin: 0;
@@ -38,18 +41,68 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 40px 16px 60px;
+    overflow-x: hidden;
     transition: background 0.5s, color 0.5s;
   }
-  .topbar {
+  #matrix {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    opacity: 0.25;
+  }
+  #glitchTrail {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes menuIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes idleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.5px); }
+  }
+  @keyframes dotWave {
+    0%, 60%, 100% { transform: translateY(0); }
+    20% { transform: translateY(-3.5px); }
+    40% { transform: translateY(1.5px); }
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 10px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+  #themeBtn {
     position: fixed;
     top: 20px;
     right: 20px;
-    display: flex;
-    gap: 12px;
+    font-size: 22px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--btn-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
     z-index: 10;
+    transition: transform 0.3s, background 0.3s;
+    animation: fadeInUp 0.8s ease-out both;
   }
-  .topbar button {
+  #themeBtn:hover { transform: scale(1.1); }
+  #langBtn {
+    position: fixed;
+    top: 20px;
+    right: 88px;
     padding: 10px 14px;
     border-radius: 12px;
     border: 1px solid var(--card-border);
@@ -62,51 +115,258 @@
     font-weight: 600;
     letter-spacing: 1px;
     cursor: pointer;
-    transition: transform 0.3s, border-color 0.3s;
+    z-index: 10;
+    transition: transform 0.3s, background 0.3s;
+    animation: fadeInUp 0.8s ease-out both;
   }
-  .topbar button:hover {
+  #langBtn:hover { transform: scale(1.1); border-color: var(--neon); }
+  #menuBtn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--btn-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    cursor: pointer;
+    z-index: 20;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    transition: transform 0.3s, background 0.3s, border-color 0.3s;
+    animation: fadeInUp 0.8s ease-out both;
+  }
+  #menuBtn:hover {
     transform: scale(1.1);
     border-color: var(--neon);
   }
+  #menuBtn .m-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 8px var(--neon);
+    animation: dotWave 2s ease-in-out infinite;
+  }
+  #menuBtn .m-dot:nth-child(1) { animation-delay: 0s; }
+  #menuBtn .m-dot:nth-child(2) { animation-delay: 0.2s; }
+  #menuBtn .m-dot:nth-child(3) { animation-delay: 0.4s; }
+  .menu {
+    position: fixed;
+    top: 76px;
+    left: 20px;
+    min-width: 210px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 8px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4);
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+  }
+  .menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    animation: menuIn 0.25s ease-out;
+  }
+  .menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+    transform: translateY(0);
+    transition: background 0.3s ease, color 0.3s ease,
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s ease;
+  }
+  .menu.open a {
+    animation: idleFloat 3.4s ease-in-out infinite;
+  }
+  .menu.open a:nth-child(1) { animation-delay: 0s; }
+  .menu.open a:nth-child(2) { animation-delay: 0.55s; }
+  .menu.open a:nth-child(3) { animation-delay: 1.1s; }
+  .menu a:hover {
+    background: rgba(0, 255, 102, 0.12);
+    transform: translateY(-4px);
+    animation: none;
+    box-shadow: 0 6px 18px rgba(0, 255, 102, 0.15);
+  }
+  .menu a::before {
+    content: '>';
+    color: var(--neon);
+    font-weight: 700;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .menu a:hover::before {
+    transform: translateX(4px);
+  }
+  .clock {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--btn-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-align: center;
+    z-index: 10;
+    animation: fadeInUp 0.8s ease-out both;
+  }
+  .clock-time {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--neon);
+    text-shadow: 0 0 10px rgba(0, 255, 102, 0.4);
+    letter-spacing: 2px;
+  }
+  .clock-date {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .type-wrap {
+    margin-top: 70px;
+    width: min(760px, 92vw);
+    text-align: left;
+  }
   .type-line {
     display: block;
+    font-family: var(--font-body);
     color: var(--neon);
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 6px;
-    width: min(760px, 92vw);
+    min-height: 1.2em;
   }
   h1 {
-    margin: 0 0 6px;
-    font-size: 34px;
+    margin: 0;
+    font-size: 46px;
     font-family: var(--font-title);
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
     text-transform: uppercase;
-    color: var(--neon);
-    text-shadow: 0 0 18px rgba(0, 255, 102, 0.35);
-    width: min(760px, 92vw);
+    min-height: 1.2em;
   }
-  .updated {
-    font-size: 12px;
+  h1 .caret, .type-line .caret, .subtitle .caret {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 3px;
+    background: var(--neon);
+    vertical-align: text-bottom;
+    animation: blink 0.85s step-end infinite;
+  }
+  .subtitle {
+    display: block;
+    margin-top: 14px;
+    font-size: 17px;
     color: var(--muted);
-    letter-spacing: 1px;
-    margin-bottom: 30px;
-    width: min(760px, 92vw);
+    min-height: 1.4em;
   }
-  .policy {
-    width: min(760px, 92vw);
+  .cards {
+    display: flex;
+    gap: 24px;
+    margin: 60px 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  }
+  .cards.shown {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .card {
+    position: relative;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 10px;
+    width: 280px;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-    padding: 10px 0 6px;
-    position: relative;
     overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s, border-color 0.3s, box-shadow 0.3s;
   }
-  .policy::before {
+  .card-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(0, 255, 102, 0.07);
+    border-bottom: 1px solid var(--card-border);
+  }
+  body.light .card-bar {
+    background: rgba(14, 122, 62, 0.08);
+  }
+  .card-bar .b-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .card-bar .b-dot:nth-child(1) { background: #ff5f57; }
+  .card-bar .b-dot:nth-child(2) { background: #febc2e; }
+  .card-bar .b-dot:nth-child(3) { background: #28c840; }
+  .card-bar .bar-title {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .card-body {
+    padding: 22px 22px 16px;
+  }
+  .card-body h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-title);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--neon);
+  }
+  .card-body p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .card-cmd {
+    padding: 10px 22px 16px;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 1px;
+  }
+  .card-cmd .cmd-caret {
+    display: inline-block;
+    width: 7px;
+    height: 12px;
+    margin-left: 4px;
+    background: var(--neon);
+    vertical-align: middle;
+    animation: blink 0.85s step-end infinite;
+  }
+  .card::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -114,167 +374,521 @@
       to bottom,
       transparent 0px,
       transparent 2px,
-      rgba(0, 255, 102, 0.03) 2px,
-      rgba(0, 255, 102, 0.03) 3px
+      rgba(0, 255, 102, 0.04) 2px,
+      rgba(0, 255, 102, 0.04) 3px
     );
     pointer-events: none;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+    z-index: 1;
   }
-  .policy section {
-    padding: 18px 28px;
-    position: relative;
+  body.light .card::before {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(14, 122, 62, 0.05) 2px,
+      rgba(14, 122, 62, 0.05) 3px
+    );
   }
-  .policy section + section {
-    border-top: 1px dashed var(--card-border);
+  .card:hover::before { opacity: 1; }
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%),
+                rgba(0, 255, 102, 0.15), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 2;
   }
-  .policy h2 {
-    margin: 0 0 8px;
-    font-family: var(--font-title);
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--neon);
+  body.light .card::after {
+    background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%),
+                rgba(14, 122, 62, 0.12), transparent 65%);
   }
-  .policy h2::before {
-    content: '> ';
+  .card:hover {
+    border-color: var(--neon);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4), 0 0 24px rgba(0,255,102,0.25);
   }
-  .policy p {
-    margin: 0 0 8px;
-    font-size: 14px;
-    line-height: 1.7;
-    color: var(--muted);
+  .card:hover::after { opacity: 1; }
+  .card:hover .cmd-caret {
+    animation-duration: 0.4s;
   }
-  .policy p:last-child {
-    margin-bottom: 0;
+  .socials {
+    display: flex;
+    gap: 18px;
+    margin: 40px 0 20px;
   }
-  .policy code {
-    color: var(--neon);
-    background: rgba(0, 255, 102, 0.08);
-    padding: 1px 6px;
-    border-radius: 5px;
-    font-family: var(--font-body);
-    font-size: 13px;
-  }
-  .policy a {
-    color: var(--neon);
-    text-decoration: none;
-    border-bottom: 1px dashed var(--neon);
-  }
-  .back-btn {
-    display: inline-flex;
+  .social {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 34px;
-    padding: 14px 26px;
+    justify-content: center;
+    background: var(--btn-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    transition: transform 0.3s, background 0.3s;
+  }
+  .social:hover {
+    transform: translateY(-6px) scale(1.1);
+    background: var(--card-hover, rgba(255,255,255,0.18));
+  }
+  .social svg {
+    width: 24px;
+    height: 24px;
+    fill: var(--icon-color);
+  }
+  footer {
+    margin: auto 0 30px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+  .visitor-count {
+    color: var(--neon);
+    font-weight: 600;
+  }
+  .footer-link {
+    color: var(--muted);
+    text-decoration: underline;
+    font-size: 12px;
+  }
+  .qr-wrap {
+    margin: 18px auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    width: max-content;
+    padding: 12px;
     border-radius: 12px;
     border: 1px solid var(--card-border);
     background: var(--btn-bg);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-decoration: none;
     transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
   }
-  .back-btn:hover {
-    transform: translateY(-3px);
+  .qr-wrap:hover {
+    transform: scale(1.06);
     border-color: var(--neon);
-    box-shadow: 0 0 24px rgba(0,255,102,0.3);
+    box-shadow: 0 0 24px rgba(0, 255, 102, 0.35);
   }
-  .back-btn::before {
-    content: '<';
-    color: var(--neon);
-    font-weight: 700;
+  #qrBox {
+    width: 110px;
+    height: 110px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  footer {
-    margin-top: 40px;
+  #qrBox img, #qrBox canvas {
+    display: block;
+  }
+  .qr-label {
+    font-size: 11px;
     color: var(--muted);
-    font-size: 12px;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--neon);
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--neon);
+    font-size: 14px;
+    z-index: 50;
+    animation: toastIn 0.3s ease-out;
+    box-shadow: 0 0 24px rgba(0, 255, 102, 0.3);
   }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <button id="langBtn" title="Switch language">RU</button>
-  <button id="themeBtn" title="Switch theme">🌙</button>
-</div>
-
-  <span class="type-line">&gt;_</span>
-  <h1 data-en="Privacy Policy" data-ru="Политика конфиденциальности">Privacy Policy</h1>
-  <div class="updated"><span data-en="last updated:" data-ru="обновлено:">last updated:</span> 14.12.2026</div>
-
-  <div class="policy">
-    <section>
-      <h2 data-en="Short version" data-ru="Коротко">Short version</h2>
-      <p data-en="This is a personal, non-commercial website. It does not collect, store or transfer any personal data. There are no forms, no accounts, no cookies for tracking." data-ru="Это личный некоммерческий сайт. Он не собирает, не хранит и не передаёт персональные данные. Здесь нет форм, аккаунтов и отслеживающих cookie.">This is a personal, non-commercial website. It does not collect, store or transfer any personal data. There are no forms, no accounts, no cookies for tracking.</p>
-    </section>
-
-    <section>
-      <h2 data-en="Settings in your browser" data-ru="Настройки в вашем браузере">Settings in your browser</h2>
-      <p data-en="The site saves your preferences (light/dark theme, interface language) in your browser using localStorage. This data never leaves your device and is not sent anywhere. You can clear it anytime in your browser settings." data-ru="Сайт сохраняет ваши настройки (светлая/тёмная тема, язык интерфейса) в браузере через localStorage. Эти данные не покидают ваше устройство и никуда не отправляются. Очистить их можно в любой момент в настройках браузера.">The site saves your preferences (light/dark theme, interface language) in your browser using localStorage. This data never leaves your device and is not sent anywhere. You can clear it anytime in your browser settings.</p>
-    </section>
-
-    <section>
-      <h2 data-en="Visitor counter" data-ru="Счётчик посетителей">Visitor counter</h2>
-      <p data-en="The visit counter in the footer is powered by a third-party service (Abacus). It counts the total number of visits and stores no information about who visited, from where, or when. No IP addresses or personal data are collected." data-ru="Счётчик посещений в подвале работает через сторонний сервис (Abacus). Он считает только общее число заходов и не хранит информацию о том, кто, откуда и когда заходил. IP-адреса и персональные данные не собираются.">The visit counter in the footer is powered by a third-party service (Abacus). It counts the total number of visits and stores no information about who visited, from where, or when. No IP addresses or personal data are collected.</p>
-    </section>
-
-    <section>
-      <h2 data-en="Hosting" data-ru="Хостинг">Hosting</h2>
-      <p data-en="The site is hosted on GitHub Pages (GitHub). Standard infrastructure logs may be processed by GitHub under its own privacy policy." data-ru="Сайт размещён на GitHub Pages (GitHub). Стандартные логи инфраструктуры может обрабатывать GitHub в соответствии со своей политикой конфиденциальности.">The site is hosted on GitHub Pages (GitHub). Standard infrastructure logs may be processed by GitHub under its own privacy policy.</p>
-    </section>
-
-    <section>
-      <h2 data-en="External links" data-ru="Внешние ссылки">External links</h2>
-      <p data-en="The site contains links to third-party websites (GitHub, Telegram, YouTube, Wikipedia). I am not responsible for their content or privacy practices." data-ru="На сайте есть ссылки на сторонние ресурсы (GitHub, Telegram, YouTube, Wikipedia). Я не отвечаю за их содержимое и политики конфиденциальности.">The site contains links to third-party websites (GitHub, Telegram, YouTube, Wikipedia). I am not responsible for their content or privacy practices.</p>
-    </section>
-
-    <section>
-      <h2 data-en="Contact" data-ru="Связь">Contact</h2>
-      <p data-en="If you have questions about this policy, contact me on <a href='https://t.me/username' target='_blank'>Telegram</a> or via <a href='https://github.com/pinch333' target='_blank'>GitHub</a>." data-ru="Если есть вопросы по этой политике, напишите мне в <a href='https://t.me/username' target='_blank'>Telegram</a> или через <a href='https://github.com/pinch333' target='_blank'>GitHub</a>.">If you have questions about this policy, contact me on <a href="https://t.me/username" target="_blank">Telegram</a> or via <a href="https://github.com/pinch333" target="_blank">GitHub</a>.</p>
-    </section>
+<canvas id="matrix"></canvas>
+<canvas id="glitchTrail"></canvas>
+<button id="menuBtn" title="Menu">
+  <span class="m-dot"></span><span class="m-dot"></span><span class="m-dot"></span>
+</button>
+<nav class="menu" id="menu">
+  <a href="https://github.com/pinch333?tab=repositories" target="_blank" data-en="My repositories" data-ru="Мои репозитории">My repositories</a>
+  <a href="https://github.com/pinch333" target="_blank" data-en="GitHub profile" data-ru="Профиль GitHub">GitHub profile</a>
+  <a href="https://t.me/username" target="_blank" data-en="Telegram" data-ru="Телеграм">Telegram</a>
+</nav>
+<button id="langBtn" title="Switch language">RU</button>
+<button id="themeBtn" title="Switch theme">🌙</button>
+  <div class="clock" id="clock">
+    <span class="clock-time" id="clockTime">--:--:--</span>
+    <span class="clock-date" id="clockDate">--.--.----</span>
   </div>
-
-  <a class="back-btn" href="index.html" data-en="back to main" data-ru="назад на главную">back to main</a>
-
-  <footer><span data-en="2026 — My first website on GitHub" data-ru="2026 — Мой первый сайт на GitHub">2026 — My first website on GitHub</span></footer>
-
+  <div class="type-wrap">
+    <span class="type-line">&gt;_</span>
+    <h1><span id="titleText"></span><span class="caret" id="titleCaret"></span></h1>
+    <span class="type-line">&gt;_</span>
+    <span class="subtitle"><span id="subText"></span><span class="caret" id="subCaret" style="display:none"></span></span>
+  </div>
+  <div class="cards" id="cards">
+    <a class="card" href="https://en.wikipedia.org/wiki/Open-source_intelligence" target="_blank">
+      <div class="card-bar">
+        <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        <span class="bar-title">osint.sh</span>
+      </div>
+      <div class="card-body">
+        <h3>Osint</h3>
+        <p data-en="Open Source Intelligence: collecting and analyzing public information." data-ru="Open Source Intelligence: сбор и анализ открытой информации.">Open Source Intelligence: collecting and analyzing public information.</p>
+      </div>
+      <div class="card-cmd">&gt; run --module<span class="cmd-caret"></span></div>
+    </a>
+    <a class="card" href="https://en.wikipedia.org/wiki/Cybersecurity" target="_blank">
+      <div class="card-bar">
+        <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        <span class="bar-title">security.sh</span>
+      </div>
+      <div class="card-body">
+        <h3>Cybersecurity</h3>
+        <p data-en="Protecting systems, networks and data from digital attacks." data-ru="Защита систем, сетей и данных от цифровых атак.">Protecting systems, networks and data from digital attacks.</p>
+      </div>
+      <div class="card-cmd">&gt; run --module<span class="cmd-caret"></span></div>
+    </a>
+    <a class="card" href="https://en.wikipedia.org/wiki/Cryptocurrency" target="_blank">
+      <div class="card-bar">
+        <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+        <span class="bar-title">crypto.sh</span>
+      </div>
+      <div class="card-body">
+        <h3>Cryptocurrency</h3>
+        <p data-en="Blockchain, Bitcoin and digital assets I'm exploring." data-ru="Блокчейн, биткоин и цифровые активы, которые я изучаю.">Blockchain, Bitcoin and digital assets I'm exploring.</p>
+      </div>
+      <div class="card-cmd">&gt; run --module<span class="cmd-caret"></span></div>
+    </a>
+  </div>
+  <div class="socials">
+    <a class="social" href="https://github.com/pinch333" target="_blank" title="GitHub">
+      <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.04-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.49 5.92.43.37.81 1.1.81 2.22 0 1.6-.01 2.89-.01 3.29 0 .32.21.7.82.58C20.57 21.8 24 17.31 24 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a>
+    <a class="social" href="https://t.me/username" target="_blank" title="Telegram">
+      <svg viewBox="0 0 24 24"><path d="M9.04 15.51l-.38 5.32c.54 0 .78-.23 1.06-.51l2.55-2.44 5.29 3.87c.97.54 1.66.26 1.92-.9l3.48-16.3c.31-1.43-.52-1.99-1.46-1.64L1.13 10.3c-1.39.54-1.37 1.31-.24 1.66l5.21 1.62L17.7 6.34c.57-.38 1.09-.17.66.21z"/></svg>
+    </a>
+    <a class="social" href="https://youtube.com/@channel" target="_blank" title="YouTube">
+      <svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.51 3.55 12 3.55 12 3.55s-7.51 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.51 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
+    </a>
+  </div>
+  <footer><span data-en="2026 — My first website on GitHub" data-ru="2026 — Мой первый сайт на GitHub">2026 — My first website on GitHub</span><br><span data-en="visitors:" data-ru="посетители:">visitors:</span> <span class="visitor-count" id="visitorCount">...</span>
+    <br><a href="privacy.html" class="footer-link" data-en="privacy policy" data-ru="политика конфиденциальности">privacy policy</a>
+    <div class="qr-wrap" id="qrWrap" title="Click to copy link">
+      <div id="qrBox"></div>
+      <span class="qr-label">scan me</span>
+    </div>
+  </footer>
+  <div class="toast" id="toast" style="display:none">Link copied!</div>
 <script>
-  let lang = localStorage.getItem('lang') || 'en';
-  const langBtn = document.getElementById('langBtn');
-  const themeBtn = document.getElementById('themeBtn');
+  const SITE_URL = 'https://pinch333.github.io/';
 
-  function applyLang() {
+  const langBtn = document.getElementById('langBtn');
+  let lang = localStorage.getItem('lang') || 'en';
+  const TEXTS = {
+    en: { sub: 'This is my first website, made by myself.', toast: 'Link copied!' },
+    ru: { sub: 'Это мой первый сайт, который я сделал сам.', toast: 'Ссылка скопирована!' }
+  };
+
+  const titleText = document.getElementById('titleText');
+  const subText = document.getElementById('subText');
+  const titleCaret = document.getElementById('titleCaret');
+  const subCaret = document.getElementById('subCaret');
+  const cards = document.getElementById('cards');
+
+  const TITLE = 'HELLO! \u{1F44B}';
+  let SUB = TEXTS[lang].sub;
+  let subDone = false;
+  let subInterval = null;
+
+  function typeSubtitle(text) {
+    clearInterval(subInterval);
+    subText.textContent = '';
+    subCaret.style.display = '';
+    let j = 0;
+    subInterval = setInterval(() => {
+      subText.textContent = text.slice(0, ++j);
+      if (j >= text.length) {
+        clearInterval(subInterval);
+        subCaret.style.display = 'none';
+        subDone = true;
+      }
+    }, 34);
+  }
+
+  function typeSequence() {
+    let i = 0;
+    const t = setInterval(() => {
+      titleText.textContent = TITLE.slice(0, ++i);
+      if (i >= TITLE.length) {
+        clearInterval(t);
+        setTimeout(() => {
+          titleCaret.style.display = 'none';
+          typeSubtitle(SUB);
+        }, 400);
+      }
+    }, 110);
+  }
+
+  function applyLang(ret) {
     document.querySelectorAll('[data-en]').forEach(el => {
       const t = el.getAttribute('data-' + lang);
-      if (t) el.innerHTML = t;
+      if (t) el.textContent = t;
     });
+    document.getElementById('toast').textContent = TEXTS[lang].toast;
     langBtn.textContent = lang === 'en' ? 'RU' : 'EN';
+    if (ret && subDone) typeSubtitle(TEXTS[lang].sub);
   }
 
   langBtn.addEventListener('click', () => {
+    playClick();
     lang = lang === 'en' ? 'ru' : 'en';
     localStorage.setItem('lang', lang);
-    applyLang();
+    applyLang(true);
   });
 
-  let isLight = localStorage.getItem('theme') === 'light';
-  function applyTheme() {
-    document.body.classList.toggle('light', isLight);
-    themeBtn.textContent = isLight ? '☀️' : '🌙';
+  applyLang(false);
+
+  function revealCards() {
+    cards.classList.add('shown');
   }
+
+  if (sessionStorage.getItem('greeted')) {
+    titleText.textContent = TITLE;
+    subText.textContent = SUB;
+    titleCaret.style.display = 'none';
+    subDone = true;
+    revealCards();
+  } else {
+    sessionStorage.setItem('greeted', '1');
+    typeSequence();
+    setTimeout(revealCards, 3200);
+  }
+
+  const themeBtn = document.getElementById('themeBtn');
+  let isLight = localStorage.getItem('theme') === 'light';
+  applyTheme();
+
   themeBtn.addEventListener('click', () => {
     isLight = !isLight;
     localStorage.setItem('theme', isLight ? 'light' : 'dark');
     applyTheme();
   });
 
-  applyLang();
-  applyTheme();
+  function applyTheme() {
+    document.body.classList.toggle('light', isLight);
+    themeBtn.textContent = isLight ? '☀️' : '🌙';
+  }
+
+  const menuBtn = document.getElementById('menuBtn');
+  const menu = document.getElementById('menu');
+
+  menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.classList.toggle('open');
+    menuBtn.classList.toggle('open');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (menu.classList.contains('open') && !menu.contains(e.target)) {
+      menu.classList.remove('open');
+      menuBtn.classList.remove('open');
+    }
+  });
+
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  const chars = '01ABCDEF#$%&';
+  let columns, drops;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    columns = Math.floor(canvas.width / 20);
+    drops = [];
+    for (let i = 0; i < columns; i++) {
+      drops[i] = Math.random() * -100;
+    }
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  setInterval(() => {
+    ctx.fillStyle = isLight ? 'rgba(240, 244, 255, 0.08)' : 'rgba(13, 20, 40, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '16px monospace';
+    for (let i = 0; i < columns; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillStyle = isLight ? '#2a5fb0' : '#0f6';
+      ctx.fillText(char, i * 20, drops[i] * 20);
+      if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }, 50);
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const rx = ((y / r.height) - 0.5) * -12;
+      const ry = ((x / r.width) - 0.5) * 12;
+      card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px)`;
+      card.style.setProperty('--x', x + 'px');
+      card.style.setProperty('--y', y + 'px');
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+
+  const CLICK_WAV = 'data:audio/wav;base64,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Pfcf968EZATM9tIDmfZGAwIDvwJ+Aj4CEfb+9ev12fUUAbf1qPWZ9T8Af/Xd/2j1gP9U9Sj//v7W/q/+MfVk/in1Hv79/d79JPWi/Yb9KPVR/Tn9Iv049fb84vzP/FT1rfxn9XH1fPV0/Gn8Xvyv9Uz8RPw9/Df8/fUu/Cr8KPwm/Fj2JfyB9pb2q/bB9i/87vYF9x33NfdL/Gb3Wvxj/LL3dvzm94r8G/g2+FL4bfiJ+KX4wfjw/P78Df00+Sv9O/2L+aj5xvnj+QH6Hvqx/cL9d/qV+vj9Cv4d/i/+Qv5F+2P7ev6M/p/+1/v0+9j+LfxJ/GX8I/+d/En/1Pxu/4D/Jf1A/bf/df3b/+z/wv0OACAAMQAl/j3+YwBs/oP+kwCx/sf+wgDRAAj/Hf/9AAsBGQFu/zQBQQGn/1oBy/9zAX4BigEOAB4AqwE+AE0AXABqAHgA5QHtAaEA/gEGAg0C0QDdAOgA8gAuAjQCOQI/AkQCKwEzATsBVAJYAlABVwFhAmMBaQFuAXMBeAF8AW0ChAGIAW4CjgGRAZMBbAJrAmoCmwFnAmUCYwKeAZ4BXAJZAp0BUgJPApoBmQFEApUBOwI3Ao8BjAEoAiMCHgIZAhMCDgIIAnIB/QH2AfAB6gFdAVgB1wHQAUoBRQG8AbUBNQEwAaABJQGSAYoBgwF8AQgBAgFmAV4BVwFPAUgB3gA5AdEAywAiARsBEwEMAQQB/QCfAJkAkwDfAIYAgAB6AHQAbgBoAK0ApgBWAFAAkQCKAD4AfQB2AC0AaQBjAFwAVgBQAEkABwACADcAMgAsAO//IQDl/+D/EAALANP/AQD9/8b/wv++/+r/5f+y/6//q//U/6T/of/I/8X/l/+9/5H/jv+z/7D/rf+q/4L/pP+i/5//nf+a/3X/c/9y/3D/j/9t/2z/iv+I/2j/hf+E/2X/gv9k/3//f/9+/2L/Yf98/2H/e/96/2H/Yf9h/2H/ef9i/3n/Y/9j/2T/ev97/3v/fP98/33/fv9r/2z/bf9u/2//g/9y/3P/dP+H/4j/ef+L/3z/ff+P/4H/kv+T/4b/h/+Y/4v/jf+d/5//oP+i/6T/mP+n/5z/nv+g/6//pP+y/6j/qv+4/67/vP+y/7T/tv/D/8X/vf/J/8v/zf/F/9D/0v/L/83/2P/a/9z/1f/W/+H/2v/l/+b/4P/q/+z/5f/n//H/6//0/+7/9//y//P//P/9//j/+v8BAAIABAAFAAYACAADAAQADAAHAA4ADwAQAAwAEwAOABUAEQASABgAGQAVABYAFwAYAB0AGgAaACAAHAAhAB4AHgAjACQAIAAhACEAIgAjACcAJwAkACQAJQApACYAJgAqACcAKgAqACoAJwArACsAKwAoACgAKwAoACsAKAAqACoAKAAnACcAKQAnACkAKQAmACYAKAAlACUAJQAkACQAIwAlACUAJAAkACMAIQAhACAAIgAhACEAHgAeAB0AHwAcABwAHQAcABwAGgAZABkAGgAZABcAFwAWABcAFgAWABQAFQAUABMAEwARABAAEAARABAADwAPAA0ADgAMAAwADAAKAAoACgAJAAkACQAIAAcABwAGAAYABgAFAAUABAAEAAIAAwACAAIAAQABAAAAAAAAAAAAAAAAAP///v8=';
+
+  function playClick() {
+    try {
+      const audio = new Audio(CLICK_WAV);
+      audio.volume = 0.6;
+      audio.play().catch(() => {});
+    } catch (err) {}
+  }
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('click', playClick);
+  });
+
+  const originalTitle = document.title;
+  let titleInterval = null;
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      let flip = false;
+      titleInterval = setInterval(() => {
+        document.title = flip ? '\u{1F47E} Come back!' : '\u{1F47E} \u{1F47E} \u{1F47E}';
+        flip = !flip;
+      }, 900);
+    } else {
+      clearInterval(titleInterval);
+      document.title = originalTitle;
+    }
+  });
+
+  const clockTime = document.getElementById('clockTime');
+  const clockDate = document.getElementById('clockDate');
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function tickClock() {
+    const now = new Date();
+    clockTime.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    clockDate.textContent = pad(now.getDate()) + '.' + pad(now.getMonth() + 1) + '.' + now.getFullYear();
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  const glitchCanvas = document.getElementById('glitchTrail');
+  const gctx = glitchCanvas.getContext('2d');
+  let glitchParticles = [];
+
+  function resizeGlitch() {
+    glitchCanvas.width = window.innerWidth;
+    glitchCanvas.height = window.innerHeight;
+  }
+  resizeGlitch();
+  window.addEventListener('resize', resizeGlitch);
+
+  window.addEventListener('mousemove', e => {
+    for (let k = 0; k < 2; k++) {
+      glitchParticles.push({
+        x: e.clientX + Math.random() * 24 - 12,
+        y: e.clientY + Math.random() * 24 - 12,
+        char: chars[Math.floor(Math.random() * chars.length)],
+        life: 1
+      });
+    }
+    if (glitchParticles.length > 140) {
+      glitchParticles.splice(0, glitchParticles.length - 140);
+    }
+  });
+
+  setInterval(() => {
+    gctx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+    gctx.font = '13px monospace';
+    glitchParticles = glitchParticles.filter(p => p.life > 0);
+    glitchParticles.forEach(p => {
+      gctx.fillStyle = isLight
+        ? 'rgba(20, 120, 60, ' + (p.life * 0.45) + ')'
+        : 'rgba(0, 255, 102, ' + (p.life * 0.8) + ')';
+      gctx.fillText(p.char, p.x, p.y);
+      p.y += Math.random() * 5 - 2;
+      p.x += Math.random() * 4 - 2;
+      p.life -= 0.04;
+      if (Math.random() > 0.7) {
+        p.char = chars[Math.floor(Math.random() * chars.length)];
+      }
+    });
+  }, 33);
+
+  new QRCode(document.getElementById('qrBox'), {
+    text: SITE_URL,
+    width: 110,
+    height: 110,
+    colorDark: '#0a0a0a',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  const qrWrap = document.getElementById('qrWrap');
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+
+  qrWrap.addEventListener('click', () => {
+    playClick();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(SITE_URL).catch(() => {});
+    }
+    toast.style.display = '';
+    toast.style.animation = 'none';
+    void toast.offsetWidth;
+    toast.style.animation = '';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.style.display = 'none';
+    }, 2000);
+  });
+
+  (function loadVisitors() {
+    const el = document.getElementById('visitorCount');
+    const saved = localStorage.getItem('visitors_fallback');
+    fetch('https://abacus.jasoncameron.dev/hit/pinch333-site-views')
+      .then(r => r.text())
+      .then(n => {
+        el.textContent = n;
+        localStorage.setItem('visitors_fallback', n);
+      })
+      .catch(() => {
+        el.textContent = saved ? saved : 'offline';
+      });
+  })();
 </script>
 </body>
 </html>
