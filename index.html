@@ -125,9 +125,6 @@
   #menuBtn .m-dot:nth-child(1) { animation-delay: 0s; }
   #menuBtn .m-dot:nth-child(2) { animation-delay: 0.2s; }
   #menuBtn .m-dot:nth-child(3) { animation-delay: 0.4s; }
-  #menuBtn.open .m-dot:nth-child(1) { animation-delay: 0s; }
-  #menuBtn.open .m-dot:nth-child(2) { animation-delay: 0.2s; }
-  #menuBtn.open .m-dot:nth-child(3) { animation-delay: 0.4s; }
   .menu {
     position: fixed;
     top: 76px;
@@ -329,6 +326,11 @@
     margin: auto 0 30px;
     color: var(--muted);
     font-size: 13px;
+    text-align: center;
+  }
+  .visitor-count {
+    color: var(--neon);
+    font-weight: 600;
   }
 </style>
 </head>
@@ -374,7 +376,7 @@
       <svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.51 3.55 12 3.55 12 3.55s-7.51 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.87.5 9.38.5 9.38.5s7.51 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
     </a>
   </div>
-  <footer>2026 — My first website on GitHub</footer>
+  <footer>2026 — My first website on GitHub<br>visitors: <span class="visitor-count" id="visitorCount">...</span></footer>
 <script>
   const themeBtn = document.getElementById('themeBtn');
   let isLight = localStorage.getItem('theme') === 'light';
@@ -497,6 +499,60 @@
       card.style.transform = '';
     });
   });
+
+  const clickSound = (function () {
+    let audioCtx = null;
+    return function play() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+      } catch (err) {}
+    };
+  })();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('click', clickSound);
+  });
+
+  const originalTitle = document.title;
+  let titleInterval = null;
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      let flip = false;
+      titleInterval = setInterval(() => {
+        document.title = flip ? '\u{1F47E} Come back!' : '\u{1F47E} \u{1F47E} \u{1F47E}';
+        flip = !flip;
+      }, 900);
+    } else {
+      clearInterval(titleInterval);
+      document.title = originalTitle;
+    }
+  });
+
+  (function loadVisitors() {
+    const el = document.getElementById('visitorCount');
+    const saved = localStorage.getItem('visitors_fallback');
+    fetch('https://abacus.jasoncameron.dev/hit/pinch333-site-views')
+      .then(r => r.text())
+      .then(n => {
+        el.textContent = n;
+        localStorage.setItem('visitors_fallback', n);
+      })
+      .catch(() => {
+        el.textContent = saved ? saved : 'offline';
+      });
+  })();
 </script>
 </body>
 </html>
