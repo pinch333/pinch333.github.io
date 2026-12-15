@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Стили панели администратора */
+        .admin-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .admin-form {
+            width: 300px;
+            padding: 20px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.8);
+        }
+        .admin-form input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-form" id="login-form">
+            <h2>Admin Login</h2>
+            <input type="password" id="password" placeholder="Enter password">
+            <button onclick="checkPassword()">Login</button>
+        </div>
+        <div class="admin-panel" style="display:none;">
+            <h2>Admin Panel</h2>
+            <div class="settings">
+                <h3>General Settings</h3>
+                <input type="text" id="titleText" placeholder="Main Title">
+                <input type="text" id="subtitleText" placeholder="Subtitle">
+                <select id="neonColor">
+                    <option value="#00ff66">Green</option>
+                    <option value="#0066ff">Blue</option>
+                    <option value="#ff6600">Orange</option>
+                </select>
+            </div>
+            <div class="card-editor">
+                <h3>Card Editor</h3>
+                <div class="card-form">
+                    <input type="text" id="card1Title" placeholder="Card 1 Title">
+                    <textarea id="card1Desc" placeholder="Card 1 Description"></textarea>
+                    <input type="url" id="card1Link" placeholder="Card 1 Link">
+                </div>
+                <div class="card-form">
+                    <input type="text" id="card2Title" placeholder="Card 2 Title">
+                    <textarea id="card2Desc" placeholder="Card 2 Description"></textarea>
+                    <input type="url" id="card2Link" placeholder="Card 2 Link">
+                </div>
+                <div class="card-form">
+                    <input type="text" id="card3Title" placeholder="Card 3 Title">
+                    <textarea id="card3Desc" placeholder="Card 3 Description"></textarea>
+                    <input type="url" id="card3Link" placeholder="Card 3 Link">
+                </div>
+            </div>
+            <button onclick="saveSettings()">Save Changes</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = "ваш_пароль_здесь"; // Замените на свой пароль
+
+        function checkPassword() {
+            const inputPassword = document.getElementById('password').value;
+            if (inputPassword === ADMIN_PASSWORD) {
+                document.querySelector('.admin-form').style.display = 'none';
+                document.querySelector('.admin-panel').style.display = 'block';
+                loadSettings();
+            } else {
+                alert("Incorrect password!");
+            }
+        }
+
+        function saveSettings() {
+            const settings = {
+                title: document.getElementById('titleText').value,
+                subtitle: document.getElementById('subtitleText').value,
+                neonColor: document.getElementById('neonColor').value,
+                cards: [
+                    {
+                        title: document.getElementById('card1Title').value,
+                        desc: document.getElementById('card1Desc').value
