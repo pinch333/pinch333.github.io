@@ -3,383 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Панель администратора — pinch333</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>Админ-панель</title>
 <style>
-  :root {
-    --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
-    --text: #fff;
-    --muted: rgba(255,255,255,0.55);
-    --card-bg: rgba(2, 10, 6, 0.85);
-    --card-border: rgba(0, 255, 102, 0.45);
-    --neon: #00ff66;
-    --font-body: 'Fira Code', 'Courier New', monospace;
-    --font-title: 'Space Mono', 'Courier New', monospace;
-  }
-  * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: var(--font-body);
-    background: var(--bg);
-    color: var(--text);
     min-height: 100vh;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 40px 16px 60px;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
   }
-  .type-line { color: var(--neon); font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .box {
+    text-align: center;
+    border: 1px solid rgba(0,255,102,0.5);
+    border-radius: 12px;
+    padding: 40px 30px;
+    width: 90%;
+    max-width: 400px;
+    background: rgba(0,0,0,0.5);
+  }
   h1 {
-    margin: 0 0 24px;
-    font-size: 28px;
-    font-family: var(--font-title);
+    color: #00ff66;
+    text-shadow: 0 0 15px rgba(0,255,102,0.4);
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: var(--neon);
-    text-shadow: 0 0 18px rgba(0,255,102,0.35);
-    text-align: center;
+    font-size: 24px;
   }
-  .panel {
+  p { color: rgba(255,255,255,0.6); font-size: 14px; }
+  input {
     width: 100%;
-    max-width: 700px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 24px;
-  }
-  .notice {
-    font-size: 13px;
-    line-height: 1.7;
-    color: var(--muted);
-    border: 1px dashed var(--card-border);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 18px;
-  }
-  label {
-    display: block;
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--neon);
-    margin: 14px 0 6px;
-  }
-  input, textarea, select {
-    width: 100%;
-    padding: 10px 12px;
+    padding: 12px;
+    margin: 10px 0;
     border-radius: 8px;
-    border: 1px solid var(--card-border);
-    background: rgba(0,0,0,0.35);
-    color: var(--text);
-    font-family: var(--font-body);
+    border: 1px solid rgba(0,255,102,0.5);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-family: inherit;
     font-size: 14px;
+    box-sizing: border-box;
   }
-  input:focus, textarea:focus, select:focus {
-    outline: none;
-    border-color: var(--neon);
-    box-shadow: 0 0 10px rgba(0,255,102,0.25);
-  }
-  .row { display: flex; gap: 14px; }
-  .row > div { flex: 1; }
-  .btn {
-    margin-top: 20px;
-    padding: 13px 26px;
-    border-radius: 10px;
-    border: 1px solid var(--card-border);
-    background: rgba(255,255,255,0.1);
-    color: var(--text);
-    font-family: var(--font-body);
+  button {
+    padding: 12px 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,255,102,0.5);
+    background: rgba(255,255,255,0.08);
+    color: #00ff66;
+    font-family: inherit;
     font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 1px;
     cursor: pointer;
   }
-  .btn:hover { border-color: var(--neon); }
-  .section-title {
-    margin: 24px 0 4px;
-    font-family: var(--font-title);
-    font-size: 15px;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--neon);
-    border-bottom: 1px dashed var(--card-border);
-    padding-bottom: 6px;
-  }
-  .card-box {
-    border: 1px dashed var(--card-border);
-    border-radius: 10px;
-    padding: 4px 16px 14px;
-    margin-top: 12px;
-  }
-  .checks { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; }
-  .checks label { display: flex; align-items: center; gap: 8px; margin: 0; text-transform: none; font-size: 13px; color: var(--text); }
-  .checks input { width: auto; accent-color: var(--neon); }
-  #loginError { color: #ff5f57; font-size: 13px; margin-top: 12px; }
-  .toast {
-    position: fixed;
-    bottom: 30px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 12px 22px;
-    border-radius: 12px;
-    border: 1px solid var(--neon);
-    background: var(--card-bg);
-    color: var(--neon);
-    font-size: 14px;
-  }
-  .hidden { display: none !important; }
-  .back-link { margin-top: 26px; color: var(--muted); font-size: 13px; }
+  button:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
+  #error { color: #ff5f57; font-size: 13px; min-height: 1em; }
+  #panel { display: none; }
 </style>
 </head>
 <body>
 
-<!-- ЭКРАН ВХОДА -->
-<div id="loginScreen">
-  <span class="type-line">&gt;_ панель администратора</span>
-  <h1>Вход в панель управления</h1>
-  <div class="panel">
-    <div class="notice">
-      Доступ предоставляется исключительно владельцу ресурса либо уполномоченному им лицу.
-      Для авторизации введите код доступа.
-    </div>
-    <label>Код доступа</label>
-    <input type="password" id="pwd" placeholder="введите код доступа" autocomplete="off">
-    <button class="btn" onclick="login()">войти</button>
-    <div id="loginError"></div>
-  </div>
+<div class="box" id="login">
+  <h1>Админ-панель</h1>
+  <p>Добро пожаловать. Для доступа введите пароль.</p>
+  <input type="password" id="pwd" placeholder="Введите пароль">
+  <br>
+  <button onclick="check()">Войти</button>
+  <div id="error"></div>
 </div>
 
-<!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
-<div id="adminPanel" class="hidden">
-  <span class="type-line">&gt;_ доступ предоставлен</span>
+<div class="box" id="panel">
   <h1>Панель управления</h1>
-  <div class="panel">
-
-    <div class="section-title">Тексты главной страницы</div>
-    <div class="row">
-      <div>
-        <label>Заголовок (EN)</label>
-        <input type="text" id="titleEn" placeholder="HELLO!">
-      </div>
-      <div>
-        <label>Заголовок (RU)</label>
-        <input type="text" id="titleRu" placeholder="ПРИВЕТ!">
-      </div>
-    </div>
-    <div class="row">
-      <div>
-        <label>Подпись (EN)</label>
-        <input type="text" id="subEn">
-      </div>
-      <div>
-        <label>Подпись (RU)</label>
-        <input type="text" id="subRu">
-      </div>
-    </div>
-
-    <div class="section-title">Оформление</div>
-    <label>Цвет неона</label>
-    <select id="neonColor">
-      <option value="#00ff66">Неоново-зелёный (по умолчанию)</option>
-      <option value="#00c8ff">Голубой</option>
-      <option value="#ff3355">Красный</option>
-      <option value="#ffd166">Янтарный</option>
-      <option value="#c77dff">Фиолетовый</option>
-    </select>
-    <div class="checks">
-      <label><input type="checkbox" id="showClock" checked> Часы</label>
-      <label><input type="checkbox" id="showQr" checked> QR-код</label>
-      <label><input type="checkbox" id="showCounter" checked> Счётчик</label>
-    </div>
-
-    <div class="section-title">Карточки</div>
-
-    <div class="card-box">
-      <label>Карточка 1 — заголовок (EN)</label>
-      <input type="text" id="c1tEn">
-      <label>Заголовок (RU)</label>
-      <input type="text" id="c1tRu">
-      <div class="row">
-        <div>
-          <label>Описание (EN)</label>
-          <textarea id="c1dEn" rows="2"></textarea>
-        </div>
-        <div>
-          <label>Описание (RU)</label>
-          <textarea id="c1dRu" rows="2"></textarea>
-        </div>
-      </div>
-      <label>Ссылка</label>
-      <input type="url" id="c1link">
-    </div>
-
-    <div class="card-box">
-      <label>Карточка 2 — заголовок (EN)</label>
-      <input type="text" id="c2tEn">
-      <label>Заголовок (RU)</label>
-      <input type="text" id="c2tRu">
-      <div class="row">
-        <div>
-          <label>Описание (EN)</label>
-          <textarea id="c2dEn" rows="2"></textarea>
-        </div>
-        <div>
-          <label>Описание (RU)</label>
-          <textarea id="c2dRu" rows="2"></textarea>
-        </div>
-      </div>
-      <label>Ссылка</label>
-      <input type="url" id="c2link">
-    </div>
-
-    <div class="card-box">
-      <label>Карточка 3 — заголовок (EN)</label>
-      <input type="text" id="c3tEn">
-      <label>Заголовок (RU)</label>
-      <input type="text" id="c3tRu">
-      <div class="row">
-        <div>
-          <label>Описание (EN)</label>
-          <textarea id="c3dEn" rows="2"></textarea>
-        </div>
-        <div>
-          <label>Описание (RU)</label>
-          <textarea id="c3dRu" rows="2"></textarea>
-        </div>
-      </div>
-      <label>Ссылка</label>
-      <input type="url" id="c3link">
-    </div>
-
-    <button class="btn" onclick="saveSettings()">сохранить изменения</button>
-    <button class="btn" onclick="resetSettings()">сбросить настройки</button>
-    <button class="btn" onclick="logout()">завершить сеанс</button>
-  </div>
-  <a class="back-link" href="index.html">&lt; вернуться на главную</a>
+  <p>Доступ разрешён. Панель на связи.</p>
+  <button onclick="exit()">Выйти</button>
 </div>
-
-<div class="toast hidden" id="toast">Изменения сохранены</div>
 
 <script>
-  var ADMIN_PASSWORD = 'C25ds20gf13';
-  var SETTINGS_KEY = 'adminSettings';
+  var PASSWORD = 'C25ds20gf13';
 
-  var DEFAULTS = {
-    titleEn: 'HELLO! \uD83D\uDC4B',
-    titleRu: 'ПРИВЕТ! \uD83D\uDC4B',
-    subEn: 'This is my first website, made by myself.',
-    subRu: 'Это мой первый сайт, который я сделал сам.',
-    neon: '#00ff66',
-    showClock: true,
-    showQr: true,
-    showCounter: true,
-    cards: [
-      { tEn: 'Osint', tRu: 'Osint', dEn: 'Open Source Intelligence: collecting and analyzing public information.', dRu: 'Сбор и анализ открытой информации.', link: 'https://en.wikipedia.org/wiki/Open-source_intelligence' },
-      { tEn: 'Cybersecurity', tRu: 'Cybersecurity', dEn: 'Protecting systems, networks and data from digital attacks.', dRu: 'Защита систем, сетей и данных от цифровых атак.', link: 'https://en.wikipedia.org/wiki/Cybersecurity' },
-      { tEn: 'Cryptocurrency', tRu: 'Cryptocurrency', dEn: "Blockchain, Bitcoin and digital assets I'm exploring.", dRu: 'Блокчейн, биткоин и цифровые активы, которые я изучаю.', link: 'https://en.wikipedia.org/wiki/Cryptocurrency' }
-    ]
-  };
-
-  function getSettings() {
-    try {
-      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
-      if (s && s.cards && s.cards.length === 3) return s;
-    } catch (e) {}
-    return DEFAULTS;
-  }
-
-  function loadSettings() {
-    var s = getSettings();
-    document.getElementById('titleEn').value = s.titleEn;
-    document.getElementById('titleRu').value = s.titleRu;
-    document.getElementById('subEn').value = s.subEn;
-    document.getElementById('subRu').value = s.subRu;
-    document.getElementById('neonColor').value = s.neon;
-    document.getElementById('showClock').checked = s.showClock !== false;
-    document.getElementById('showQr').checked = s.showQr !== false;
-    document.getElementById('showCounter').checked = s.showCounter !== false;
-    for (var i = 1; i <= 3; i++) {
-      var c = s.cards[i - 1];
-      document.getElementById('c' + i + 'tEn').value = c.tEn;
-      document.getElementById('c' + i + 'tRu').value = c.tRu;
-      document.getElementById('c' + i + 'dEn').value = c.dEn;
-      document.getElementById('c' + i + 'dRu').value = c.dRu;
-      document.getElementById('c' + i + 'link').value = c.link;
-    }
-  }
-
-  function saveSettings() {
-    var s = {
-      titleEn: document.getElementById('titleEn').value,
-      titleRu: document.getElementById('titleRu').value,
-      subEn: document.getElementById('subEn').value,
-      subRu: document.getElementById('subRu').value,
-      neon: document.getElementById('neonColor').value,
-      showClock: document.getElementById('showClock').checked,
-      showQr: document.getElementById('showQr').checked,
-      showCounter: document.getElementById('showCounter').checked,
-      cards: []
-    };
-    for (var i = 1; i <= 3; i++) {
-      s.cards.push({
-        tEn: document.getElementById('c' + i + 'tEn').value,
-        tRu: document.getElementById('c' + i + 'tRu').value,
-        dEn: document.getElementById('c' + i + 'dEn').value,
-        dRu: document.getElementById('c' + i + 'dRu').value,
-        link: document.getElementById('c' + i + 'link').value
-      });
-    }
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
-    showToast('Изменения сохранены');
-  }
-
-  function resetSettings() {
-    localStorage.removeItem(SETTINGS_KEY);
-    loadSettings();
-    showToast('Настройки сброшены до стандартных');
-  }
-
-  function showToast(text) {
-    var t = document.getElementById('toast');
-    t.textContent = text;
-    t.classList.remove('hidden');
-    setTimeout(function () { t.classList.add('hidden'); }, 2500);
-  }
-
-  function login() {
-    var pwd = document.getElementById('pwd').value;
-    if (pwd === ADMIN_PASSWORD) {
-      sessionStorage.setItem('adminAuth', '1');
-      showPanel();
+  function check() {
+    if (document.getElementById('pwd').value === PASSWORD) {
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
     } else {
-      document.getElementById('loginError').textContent = 'Неверный код доступа. Попробуйте ещё раз.';
-      document.getElementById('pwd').value = '';
+      document.getElementById('error').textContent = 'Неверный пароль!';
     }
   }
 
-  function showPanel() {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('adminPanel').classList.remove('hidden');
-    loadSettings();
-  }
-
-  function logout() {
-    sessionStorage.removeItem('adminAuth');
-    document.getElementById('adminPanel').classList.add('hidden');
-    document.getElementById('loginScreen').classList.remove('hidden');
+  function exit() {
+    document.getElementById('panel').style.display = 'none';
+    document.getElementById('login').style.display = 'block';
     document.getElementById('pwd').value = '';
-    document.getElementById('loginError').textContent = '';
+    document.getElementById('error').textContent = '';
   }
 
   document.getElementById('pwd').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') login();
+    if (e.key === 'Enter') check();
   });
-
-  if (sessionStorage.getItem('adminAuth') === '1') {
-    showPanel();
-  }
 </script>
 </body>
 </html>
