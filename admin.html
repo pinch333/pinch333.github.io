@@ -1,92 +1,576 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel</title>
-    <link rel="stylesheet" href="styles.css">
-    <style>
-        /* Стили панели администратора */
-        .admin-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
-        .admin-form {
-            width: 300px;
-            padding: 20px;
-            border-radius: 8px;
-            background: rgba(0,0,0,0.8);
-        }
-        .admin-form input {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Терминал администратора — pinch333</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a2e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%230e7a3e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23072b18'/%3E%3Cpath d='M20,42C18,22,46,22,44,42C40,36,35,33,32,33C29,33,24,36,20,42Z' fill='%231a1a2e'/%3E%3Crect x='24' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3Crect x='35' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    --text: #fff;
+    --muted: rgba(255,255,255,0.55);
+    --card-bg: rgba(2, 10, 6, 0.85);
+    --card-border: rgba(0, 255, 102, 0.45);
+    --neon: #00ff66;
+    --btn-bg: rgba(255,255,255,0.1);
+    --font-body: 'Fira Code', 'Courier New', monospace;
+    --font-title: 'Space Mono', 'Courier New', monospace;
+  }
+  * { caret-color: var(--neon); }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 60px;
+    box-sizing: border-box;
+  }
+  /* ===== ТЕРМИНАЛ ВХОДА ===== */
+  #terminal {
+    width: min(720px, 94vw);
+    background: rgba(0, 8, 4, 0.92);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 30px rgba(0,255,102,0.08);
+    padding: 22px 26px 26px;
+    min-height: 320px;
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 16px;
+  }
+  .term-bar .b-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .term-bar .b-dot:nth-child(1) { background: #ff5f57; }
+  .term-bar .b-dot:nth-child(2) { background: #febc2e; }
+  .term-bar .b-dot:nth-child(3) { background: #28c840; }
+  .term-bar .term-title {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  #termOut {
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #termOut .ok { color: var(--neon); }
+  #termOut .err { color: #ff5f57; }
+  #termOut .dim { color: var(--muted); }
+  .term-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .term-prompt {
+    color: var(--neon);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  #termInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+  }
+  #termInput::after {
+    content: '';
+  }
+  .term-caret {
+    display: inline-block;
+    width: 9px;
+    height: 16px;
+    background: var(--neon);
+    animation: blink 0.9s step-end infinite;
+  }
+  @keyframes blink {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  .back-link {
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+  }
+  /* ===== ПАНЕЛЬ ===== */
+  #adminPanel { display: none; width: 100%; align-items: center; flex-direction: column; }
+  .type-line {
+    display: block;
+    color: var(--neon);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 0 0 30px;
+    font-size: 30px;
+    font-family: var(--font-title);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--neon);
+    text-shadow: 0 0 18px rgba(0,255,102,0.35);
+    text-align: center;
+  }
+  .panel {
+    width: min(760px, 94vw);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+    padding: 26px 26px 20px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin: 14px 0 6px;
+  }
+  input[type=text], input[type=url], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: rgba(0,0,0,0.35);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--neon);
+    box-shadow: 0 0 10px rgba(0,255,102,0.25);
+  }
+  .row { display: flex; gap: 14px; }
+  .row > div { flex: 1; }
+  .checks {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .checks label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    text-transform: none;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .checks input { accent-color: var(--neon); }
+  .btn {
+    margin-top: 22px;
+    padding: 13px 26px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--neon);
+    box-shadow: 0 0 20px rgba(0,255,102,0.3);
+  }
+  .btn.danger:hover {
+    border-color: #ff5f57;
+    box-shadow: 0 0 20px rgba(255,95,87,0.3);
+  }
+  .btn::before { content: '> '; color: var(--neon); }
+  .btn.danger::before { color: #ff5f57; }
+  .section-title {
+    margin: 26px 0 4px;
+    font-family: var(--font-title);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--neon);
+    border-bottom: 1px dashed var(--card-border);
+    padding-bottom: 6px;
+  }
+  .card-block {
+    border: 1px dashed var(--card-border);
+    border-radius: 10px;
+    padding: 4px 16px 14px;
+    margin-top: 12px;
+  }
+  .card-block h3 {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 12px 0 0;
+  }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--neon);
+    background: var(--card-bg);
+    color: var(--neon);
+    font-size: 14px;
+    z-index: 50;
+    box-shadow: 0 0 24px rgba(0,255,102,0.3);
+  }
+  .hidden { display: none; }
+</style>
 </head>
 <body>
-    <div class="admin-container">
-        <div class="admin-form" id="login-form">
-            <h2>Admin Login</h2>
-            <input type="password" id="password" placeholder="Enter password">
-            <button onclick="checkPassword()">Login</button>
-        </div>
-        <div class="admin-panel" style="display:none;">
-            <h2>Admin Panel</h2>
-            <div class="settings">
-                <h3>General Settings</h3>
-                <input type="text" id="titleText" placeholder="Main Title">
-                <input type="text" id="subtitleText" placeholder="Subtitle">
-                <select id="neonColor">
-                    <option value="#00ff66">Green</option>
-                    <option value="#0066ff">Blue</option>
-                    <option value="#ff6600">Orange</option>
-                </select>
-            </div>
-            <div class="card-editor">
-                <h3>Card Editor</h3>
-                <div class="card-form">
-                    <input type="text" id="card1Title" placeholder="Card 1 Title">
-                    <textarea id="card1Desc" placeholder="Card 1 Description"></textarea>
-                    <input type="url" id="card1Link" placeholder="Card 1 Link">
-                </div>
-                <div class="card-form">
-                    <input type="text" id="card2Title" placeholder="Card 2 Title">
-                    <textarea id="card2Desc" placeholder="Card 2 Description"></textarea>
-                    <input type="url" id="card2Link" placeholder="Card 2 Link">
-                </div>
-                <div class="card-form">
-                    <input type="text" id="card3Title" placeholder="Card 3 Title">
-                    <textarea id="card3Desc" placeholder="Card 3 Description"></textarea>
-                    <input type="url" id="card3Link" placeholder="Card 3 Link">
-                </div>
-            </div>
-            <button onclick="saveSettings()">Save Changes</button>
-        </div>
+
+<!-- ТЕРМИНАЛ ВХОДА -->
+<div id="terminal">
+  <div class="term-bar">
+    <span class="b-dot"></span><span class="b-dot"></span><span class="b-dot"></span>
+    <span class="term-title">root@pinch333 — терминал администратора</span>
+  </div>
+  <div id="termOut"></div>
+  <div class="term-input-row" id="termRow" style="display:none">
+    <span class="term-prompt" id="termPrompt">admin@pinch333:~$</span>
+    <input type="password" id="termInput" autocomplete="off" spellcheck="false">
+    <span class="term-caret"></span>
+  </div>
+</div>
+
+<a class="back-link" href="index.html" id="backLogin">&lt; вернуться на главную</a>
+
+<!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
+<div id="adminPanel">
+  <span class="type-line">&gt;_ доступ предоставлен</span>
+  <h1>Панель управления</h1>
+  <div class="panel">
+
+    <div class="section-title">Тексты главной страницы</div>
+    <label>Заголовок (EN)</label>
+    <input type="text" id="titleEn" placeholder="HELLO!">
+    <label>Заголовок (RU)</label>
+    <input type="text" id="titleRu" placeholder="ПРИВЕТ!">
+    <div class="row">
+      <div>
+        <label>Подпись под заголовком (EN)</label>
+        <input type="text" id="subEn">
+      </div>
+      <div>
+        <label>Подпись под заголовком (RU)</label>
+        <input type="text" id="subRu">
+      </div>
     </div>
 
-    <script>
-        const ADMIN_PASSWORD = "ваш_пароль_здесь"; // Замените на свой пароль
+    <div class="section-title">Оформление</div>
+    <label>Цвет неона</label>
+    <select id="neonColor" onchange="document.documentElement.style.setProperty('--neon', this.value)">
+      <option value="#00ff66">Неоново-зелёный (по умолчанию)</option>
+      <option value="#00c8ff">Голубой</option>
+      <option value="#ff3355">Красный</option>
+      <option value="#ffd166">Янтарный</option>
+      <option value="#c77dff">Фиолетовый</option>
+    </select>
+    <div class="checks">
+      <label><input type="checkbox" id="showClock" checked> Отображать часы</label>
+      <label><input type="checkbox" id="showQr" checked> Отображать QR-код</label>
+      <label><input type="checkbox" id="showCounter" checked> Отображать счётчик посещений</label>
+    </div>
 
-        function checkPassword() {
-            const inputPassword = document.getElementById('password').value;
-            if (inputPassword === ADMIN_PASSWORD) {
-                document.querySelector('.admin-form').style.display = 'none';
-                document.querySelector('.admin-panel').style.display = 'block';
-                loadSettings();
-            } else {
-                alert("Incorrect password!");
-            }
+    <div class="section-title">Редактор карточек</div>
+
+    <div class="card-block">
+      <h3>Карточка 1</h3>
+      <label>Заголовок (EN)</label>
+      <input type="text" id="c1tEn">
+      <label>Заголовок (RU)</label>
+      <input type="text" id="c1tRu">
+      <div class="row">
+        <div>
+          <label>Описание (EN)</label>
+          <textarea id="c1dEn" rows="2"></textarea>
+        </div>
+        <div>
+          <label>Описание (RU)</label>
+          <textarea id="c1dRu" rows="2"></textarea>
+        </div>
+      </div>
+      <label>Ссылка</label>
+      <input type="url" id="c1link">
+    </div>
+
+    <div class="card-block">
+      <h3>Карточка 2</h3>
+      <label>Заголовок (EN)</label>
+      <input type="text" id="c2tEn">
+      <label>Заголовок (RU)</label>
+      <input type="text" id="c2tRu">
+      <div class="row">
+        <div>
+          <label>Описание (EN)</label>
+          <textarea id="c2dEn" rows="2"></textarea>
+        </div>
+        <div>
+          <label>Описание (RU)</label>
+          <textarea id="c2dRu" rows="2"></textarea>
+        </div>
+      </div>
+      <label>Ссылка</label>
+      <input type="url" id="c2link">
+    </div>
+
+    <div class="card-block">
+      <h3>Карточка 3</h3>
+      <label>Заголовок (EN)</label>
+      <input type="text" id="c3tEn">
+      <label>Заголовок (RU)</label>
+      <input type="text" id="c3tRu">
+      <div class="row">
+        <div>
+          <label>Описание (EN)</label>
+          <textarea id="c3dEn" rows="2"></textarea>
+        </div>
+        <div>
+          <label>Описание (RU)</label>
+          <textarea id="c3dRu" rows="2"></textarea>
+        </div>
+      </div>
+      <label>Ссылка</label>
+      <input type="url" id="c3link">
+    </div>
+
+    <button class="btn" onclick="saveSettings()">сохранить изменения</button>
+    <button class="btn danger" onclick="resetSettings()">сбросить настройки</button>
+    <button class="btn" onclick="logout()">завершить сеанс</button>
+  </div>
+  <a class="back-link" href="index.html">&lt; вернуться на главную</a>
+</div>
+
+<div class="toast hidden" id="toast">Изменения сохранены</div>
+
+<script>
+  const ADMIN_PASSWORD = 'C25ds20gf13';
+  const SETTINGS_KEY = 'adminSettings';
+
+  const DEFAULTS = {
+    titleEn: 'HELLO! \u{1F44B}',
+    titleRu: 'ПРИВЕТ! \u{1F44B}',
+    subEn: 'This is my first website, made by myself.',
+    subRu: 'Это мой первый сайт, который я сделал сам.',
+    neon: '#00ff66',
+    showClock: true,
+    showQr: true,
+    showCounter: true,
+    cards: [
+      { tEn: 'Osint', tRu: 'Osint', dEn: 'Open Source Intelligence: collecting and analyzing public information.', dRu: 'Open Source Intelligence: сбор и анализ открытой информации.', link: 'https://en.wikipedia.org/wiki/Open-source_intelligence' },
+      { tEn: 'Cybersecurity', tRu: 'Cybersecurity', dEn: 'Protecting systems, networks and data from digital attacks.', dRu: 'Защита систем, сетей и данных от цифровых атак.', link: 'https://en.wikipedia.org/wiki/Cybersecurity' },
+      { tEn: 'Cryptocurrency', tRu: 'Cryptocurrency', dEn: "Blockchain, Bitcoin and digital assets I'm exploring.", dRu: 'Блокчейн, биткоин и цифровые активы, которые я изучаю.', link: 'https://en.wikipedia.org/wiki/Cryptocurrency' }
+    ]
+  };
+
+  /* ===== ТЕРМИНАЛ ===== */
+  const termOut = document.getElementById('termOut');
+  const termRow = document.getElementById('termRow');
+  const termInput = document.getElementById('termInput');
+  let attempts = 0;
+  let accessGranted = false;
+
+  function addLine(html) {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    termOut.appendChild(div);
+  }
+
+  function typeLine(html, delay, cb) {
+    setTimeout(() => {
+      addLine(html);
+      if (cb) cb();
+    }, delay);
+  }
+
+  function bootTerminal() {
+    addLine('<span class="dim">СИСТЕМА УПРАВЛЕНИЯ САЙТОМ pinch333.github.io</span>');
+    typeLine('<span class="dim">Версия интерфейса 1.0 — сеанс защищённого подключения установлен</span>', 350);
+    typeLine('<span class="dim">-----------------------------------------------------------</span>', 700);
+    typeLine('Настоящий терминал предназначен для администрирования сайта.', 1050);
+    typeLine('Доступ к панели управления предоставляется исключительно', 1400);
+    typeLine('уполномоченному лицу. Все попытки несанкционированного входа', 1750);
+    typeLine('фиксируются в журнале событий.', 2100);
+    typeLine('<span class="dim">-----------------------------------------------------------</span>', 2450);
+    typeLine('Для получения доступа введите код доступа и нажмите Enter.', 2800, () => {
+      termRow.style.display = 'flex';
+      termInput.focus();
+    });
+  }
+
+  function handleCommand() {
+    const value = termInput.value.trim();
+    termInput.value = '';
+    if (!value) return;
+
+    if (accessGranted) {
+      if (value === 'panel' || value === 'открыть панель') {
+        openPanel();
+      } else if (value === 'exit' || value === 'выход') {
+        logout();
+      } else if (value === 'help' || value === 'помощь') {
+        addLine('<span class="dim">Доступные команды: panel — открыть панель управления, exit — завершить сеанс, help — справка.</span>');
+      } else {
+        addLine('<span class="err">Неизвестная команда. Введите help для справки.</span>');
+      }
+      return;
+    }
+
+    // проверка кода доступа
+    addLine('<span class="dim">admin@pinch333:~$ ********</span>');
+    addLine('Проверка кода доступа<span class="term-caret"></span>');
+    setTimeout(() => {
+      if (value === ADMIN_PASSWORD) {
+        addLine('<span class="ok">Код доступа принят. Идентификация подтверждена.</span>');
+        typeLine('<span class="ok">Открытие защищённого сеанса<span class="term-caret"></span></span>', 500);
+        typeLine('<span class="ok">ACCESS GRANTED. Добро пожаловать.</span>', 1200, () => {
+          accessGranted = true;
+          attempts = 0;
+          document.getElementById('termPrompt').textContent = 'admin@pinch333:#';
+          termInput.setAttribute('type', 'text');
+          termInput.setAttribute('placeholder', 'help / panel / exit');
+          typeLine('<span class="dim">Введите panel для перехода в панель управления.</span>', 1800);
+        });
+      } else {
+        attempts++;
+        addLine('<span class="err">ОШИБКА АУТЕНТИФИКАЦИИ: указан неверный код доступа.</span>');
+        if (attempts >= 3) {
+          addLine('<span class="err">Превышено допустимое число попыток (' + attempts + '). Терминал заблокирован на 30 секунд.</span>');
+          termRow.style.display = 'none';
+          setTimeout(() => {
+            addLine('<span class="dim">Блокировка снята. Повторите ввод кода доступа.</span>');
+            termRow.style.display = 'flex';
+            termInput.focus();
+          }, 30000);
+        } else {
+          addLine('<span class="dim">Осталось попыток: ' + (3 - attempts) + ' из 3.</span>');
         }
+      }
+    }, 700);
+  }
 
-        function saveSettings() {
-            const settings = {
-                title: document.getElementById('titleText').value,
-                subtitle: document.getElementById('subtitleText').value,
-                neonColor: document.getElementById('neonColor').value,
-                cards: [
-                    {
-                        title: document.getElementById('card1Title').value,
-                        desc: document.getElementById('card1Desc').value
+  termInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleCommand();
+  });
+
+  /* ===== ПАНЕЛЬ ===== */
+  function loadSettings() {
+    let s;
+    try {
+      s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || DEFAULTS;
+    } catch (e) {
+      s = DEFAULTS;
+    }
+    s.cards = s.cards || DEFAULTS.cards;
+    document.getElementById('titleEn').value = s.titleEn || '';
+    document.getElementById('titleRu').value = s.titleRu || '';
+    document.getElementById('subEn').value = s.subEn || '';
+    document.getElementById('subRu').value = s.subRu || '';
+    document.getElementById('neonColor').value = s.neon || '#00ff66';
+    document.getElementById('showClock').checked = s.showClock !== false;
+    document.getElementById('showQr').checked = s.showQr !== false;
+    document.getElementById('showCounter').checked = s.showCounter !== false;
+    for (let i = 1; i <= 3; i++) {
+      const c = s.cards[i - 1] || {};
+      document.getElementById('c' + i + 'tEn').value = c.tEn || '';
+      document.getElementById('c' + i + 'tRu').value = c.tRu || '';
+      document.getElementById('c' + i + 'dEn').value = c.dEn || '';
+      document.getElementById('c' + i + 'dRu').value = c.dRu || '';
+      document.getElementById('c' + i + 'link').value = c.link || '';
+    }
+  }
+
+  function saveSettings() {
+    const s = {
+      titleEn: document.getElementById('titleEn').value,
+      titleRu: document.getElementById('titleRu').value,
+      subEn: document.getElementById('subEn').value,
+      subRu: document.getElementById('subRu').value,
+      neon: document.getElementById('neonColor').value,
+      showClock: document.getElementById('showClock').checked,
+      showQr: document.getElementById('showQr').checked,
+      showCounter: document.getElementById('showCounter').checked,
+      cards: []
+    };
+    for (let i = 1; i <= 3; i++) {
+      s.cards.push({
+        tEn: document.getElementById('c' + i + 'tEn').value,
+        tRu: document.getElementById('c' + i + 'tRu').value,
+        dEn: document.getElementById('c' + i + 'dEn').value,
+        dRu: document.getElementById('c' + i + 'dRu').value,
+        link: document.getElementById('c' + i + 'link').value
+      });
+    }
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    const toast = document.getElementById('toast');
+    toast.textContent = 'Изменения сохранены. Откройте главную страницу и обновите её.';
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3000);
+  }
+
+  function resetSettings() {
+    localStorage.removeItem(SETTINGS_KEY);
+    loadSettings();
+    const toast = document.getElementById('toast');
+    toast.textContent = 'Настройки сброшены до стандартных.';
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 2000);
+  }
+
+  function openPanel() {
+    document.getElementById('terminal').style.display = 'none';
+    document.getElementById('backLogin').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'flex';
+    document.body.style.paddingTop = '20px';
+    loadSettings();
+    window.scrollTo(0, 0);
+  }
+
+  function logout() {
+    document.getElementById('adminPanel').style.display = 'none';
+    document.getElementById('terminal').style.display = '';
+    document.getElementById('backLogin').style.display = '';
+    termOut.innerHTML = '';
+    termRow.style.display = 'none';
+    attempts = 0;
+    accessGranted = false;
+    bootTerminal();
+  }
+
+  if (sessionStorage.getItem('adminAuth') === '1') {
+    openPanel();
+  } else {
+    bootTerminal();
+  }
+</script>
+</body>
+</html>
