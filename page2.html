@@ -33,22 +33,19 @@
   body {
     background: var(--bg); color: var(--text);
     font-family: var(--font-body); min-height: 100vh;
-    overflow-x: hidden; display: flex; flex-direction: column;
+    display: flex; flex-direction: column;
+    overflow-x: hidden;
   }
-  /* Matrix & Glitch */
   #matrix { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.25; }
   #glitchTrail { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
   
-  /* Animations */
   @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes scroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
   @keyframes neon-glow {
     0%, 100% { text-shadow: 0 0 5px var(--neon), 0 0 15px var(--neon); }
     50% { text-shadow: 0 0 10px var(--neon), 0 0 30px var(--neon), 0 0 10px var(--neon); }
   }
 
-  /* Header */
+  /* Header & Nav */
   header {
     padding: 40px 20px; max-width: 1200px; margin: 0 auto;
     display: flex; justify-content: space-between; align-items: center;
@@ -56,7 +53,7 @@
   }
   .back-link {
     text-decoration: none; color: var(--neon); font-family: var(--font-title);
-    font-size: 16px; letter-spacing: 2px; text-transform: uppercase;
+    font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
     border: 1px solid var(--neon); padding: 8px 16px; border-radius: 8px;
     transition: 0.3s;
   }
@@ -69,21 +66,14 @@
     -webkit-text-fill-color: transparent;
   }
 
-  /* Data Stream (Running Lines) */
-  .stream-container {
-    padding: 60px 20px; max-width: 1200px; margin: 0 auto;
-    overflow: hidden; position: relative; width: 100%;
+  /* System Logs (Centered) */
+  .sys-log-container {
+    text-align: center; padding: 40px 20px; max-width: 1200px; margin: 0 auto;
+    color: var(--muted); font-family: var(--font-body); font-size: 14px;
+    text-transform: uppercase; letter-spacing: 2px;
   }
-  .stream-line {
-    display: flex; gap: 40px; justify-content: space-between;
-    font-size: 14px; color: var(--muted); text-transform: uppercase;
-    animation: scroll 20s linear infinite;
-    white-space: nowrap;
-  }
-  .stream-line span { flex-shrink: 0; }
-  .stream-line:nth-child(even) { animation-direction: reverse; animation-duration: 25s; }
 
-  /* Grid */
+  /* Grid Cards */
   .grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 30px; padding: 60px 20px; max-width: 1200px; margin: 0 auto;
@@ -109,28 +99,66 @@
     padding-top: 10px;
   }
 
-  /* Stats Block */
-  .stats {
-    padding: 60px 20px; max-width: 1200px; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px;
+  /* --- ADMIN PANEL (RESTORED) --- */
+  .fixed-btn {
+    position: fixed; border-radius: 12px;
+    border: 1px solid var(--card-border); background: var(--btn-bg);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    z-index: 100; transition: transform 0.3s, border-color 0.3s;
+    animation: fadeInUp 0.8s ease-out both;
   }
-  .stat-item {
-    background: rgba(255,255,255,0.05); padding: 20px;
-    border-radius: 12px; border-left: 3px solid var(--neon);
-  }
-  .stat-val {
-    font-size: 32px; font-weight: 700; color: var(--text);
-    margin: 10px 0;
-  }
-  .stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  .fixed-btn:hover { transform: scale(1.1); border-color: var(--neon); }
+  
+  #settingsBtn { top: 20px; left: 20px; padding: 10px 14px; font-size: 18px; z-index: 100; }
+  #settingsBtn:hover { transform: scale(1.1) rotate(90deg); }
 
-  /* Footer */
+  .settings-panel {
+    position: fixed; top: 76px; left: 20px;
+    width: 280px; max-height: calc(100vh - 96px); overflow-y: auto;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 16px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4);
+    z-index: 100; display: none; color: var(--text);
+  }
+  .settings-panel.open { display: block; animation: fadeInUp 0.25s ease-out; }
+  .settings-panel h3 {
+    margin: 0 0 8px; font-family: var(--font-title); font-size: 15px;
+    color: var(--neon); display: flex; justify-content: space-between; align-items: center;
+  }
+  .settings-panel h4 {
+    margin: 14px 0 6px; font-family: var(--font-title); font-size: 12px;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--neon);
+  }
+  .settings-panel label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; margin: 5px 0; color: var(--text);
+  }
+  .settings-panel input[type="text"] {
+    width: 100%; padding: 7px 10px; margin: 2px 0 6px;
+    border-radius: 8px; border: 1px solid var(--card-border);
+    background: rgba(0,0,0,0.35); color: var(--text);
+    font-family: var(--font-body); font-size: 12px; box-sizing: border-box;
+  }
+  body.light .settings-panel input[type="text"] { background: rgba(255,255,255,0.7); }
+  .close-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .close-btn:hover { color: var(--neon); }
+  .hint { font-size: 10px; color: var(--muted); margin: 4px 0 2px; display: block; }
+  .settings-panel input[type="range"] { width: 100%; accent-color: var(--neon); }
+  .reset-btn {
+    width: 100%; margin-top: 14px; padding: 9px 0; border-radius: 8px;
+    border: 1px solid rgba(255,95,87,0.6); background: rgba(255,95,87,0.12);
+    color: #ff5f57; font-family: var(--font-body); font-size: 12px;
+    font-weight: 600; cursor: pointer;
+  }
+  .reset-btn:hover { box-shadow: 0 0 12px rgba(255,95,87,0.3); }
+  /* ----------------------------- */
+
   footer {
     margin-top: auto; padding: 40px 20px; text-align: center;
     color: var(--muted); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1);
   }
   
-  /* Mobile */
   @media (max-width: 768px) {
     header { flex-direction: column; gap: 20px; }
     h1 { font-size: 32px; }
@@ -147,19 +175,10 @@
   <h1>Data Archive</h1>
 </header>
 
-<!-- Digital Stream -->
-<section class="stream-container">
-  <div class="stream-line">
-    <span>[SYSTEM_INIT] [LOADING_KERNEL] [CONNECTING_TO_NODE_333]</span>
-    <span>[ENCRYPTION_ACTIVE] [FIREWALL_SECURE] [DATA_INTEGRITY_OK]</span>
-  </div>
-  <div class="stream-line">
-    <span>[ANALYSIS_COMPLETE] [THREAT_LEVEL_GREEN] [LOG_FILE_SAVED]</span>
-    <span>[SYNC_SUCCESS] [CACHE_UPDATED] [SESSION_ACTIVE]</span>
-  </div>
-</section>
+<div class="sys-log-container">
+  [SYSTEM_INIT] [LOADING_KERNEL] [CONNECTING_TO_NODE_333]
+</div>
 
-<!-- Content Grid -->
 <section class="grid">
   <article class="card">
     <h2>OSINT Module</h2>
@@ -183,25 +202,40 @@
   </article>
 </section>
 
-<!-- Stats -->
-<section class="stats">
-  <div class="stat-item">
-    <div class="stat-label">Total Records</div>
-    <div class="stat-val" id="recCount">1,248</div>
+<!-- ADMIN PANEL CONTENT (ENGLISH) -->
+<button id="settingsBtn" class="fixed-btn" title="Admin Settings">⚙️</button>
+
+<div id="settingsPanel" class="settings-panel">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3>Admin Panel</h3>
+    <button class="close-btn" id="closeSettings">&times;</button>
   </div>
-  <div class="stat-item">
-    <div class="stat-label">Active Sessions</div>
-    <div class="stat-val" id="sessCount">42</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-label">Data Volume</div>
-    <div class="stat-val">2.4 TB</div>
-  </div>
-  <div class="stat-item">
-    <div class="stat-label">Integrity Check</div>
-    <div class="stat-val" style="color: var(--neon);">PASSED</div>
-  </div>
-</section>
+  
+  <h4>System Configuration</h4>
+  <label>
+    API Endpoint
+    <input type="text" value="https://api.pinch333.io/v2" placeholder="Enter URL">
+  </label>
+  <label>
+    Auth Token
+    <input type="text" value="x-pinch-333-admin-key" placeholder="Enter Token">
+  </label>
+  
+  <h4>Visual Settings</h4>
+  <label>
+    Matrix Density
+    <input type="range" min="1" max="10" value="5">
+    <span class="hint">Adjusts the speed and density of the background matrix.</span>
+  </label>
+  <label>
+    Glitch Intensity
+    <input type="range" min="0" max="100" value="15">
+    <span class="hint">Controls the frequency of visual glitches.</span>
+  </label>
+
+  <button class="reset-btn">Reset to Defaults</button>
+</div>
+<!-- END ADMIN PANEL -->
 
 <footer>
   <p>&copy; 2026 pinch333. All rights reserved. <br>
@@ -240,17 +274,22 @@
   };
   setInterval(draw, 30);
 
-  // Dynamic Stats
-  const recEl = document.getElementById('recCount');
-  const sessEl = document.getElementById('sessCount');
-  setInterval(() => {
-    const r = Math.floor(Math.random() * 50) + 1;
-    const s = Math.floor(Math.random() * 10) + 1;
-    recEl.innerText = parseInt(recEl.innerText.replace(/,/g, '')) + r;
-    sessEl.innerText = parseInt(sessEl.innerText) + s;
-  }, 2000);
+  // Admin Panel Logic
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsPanel = document.getElementById('settingsPanel');
+  const closeBtn = document.getElementById('closeSettings');
 
-  // Resize
+  if(settingsBtn && settingsPanel) {
+    settingsBtn.addEventListener('click', () => {
+      settingsPanel.classList.add('open');
+    });
+  }
+  if(closeBtn && settingsPanel) {
+    closeBtn.addEventListener('click', () => {
+      settingsPanel.classList.remove('open');
+    });
+  }
+
   window.addEventListener('resize', () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
