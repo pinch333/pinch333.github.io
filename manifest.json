@@ -1,7 +1,7 @@
 {
   "name": "SecureScan",
   "short_name": "SecureScan",
-  "description": "Локальный сканер безопасности для проверки устройства, паролей и ссылок",
+  "description": "Local security scanner for device, passwords and links",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
