@@ -102,9 +102,7 @@
 
   .report { margin-top: 22px; display: none; }
   .report.show { display: block; animation: fadeInUp 0.4s ease-out; }
-  .score-line {
-    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
-  }
+  .score-line { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .score-num {
     font-family: var(--font-title); font-size: 40px; font-weight: 700; color: var(--neon);
     text-shadow: 0 0 14px rgba(0,255,102,0.5);
@@ -117,10 +115,59 @@
   .pass { color: var(--neon); font-weight: 600; }
   .warn { color: var(--amber); font-weight: 600; }
   .info { color: #6db3f2; }
+  .bad  { color: var(--red); font-weight: 600; }
 
-  .soon {
-    text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0;
+  /* ---- Password module ---- */
+  .pwd-wrap { position: relative; }
+  #pwdInput {
+    width: 100%; padding: 14px 16px;
+    border-radius: 10px; border: 1px solid var(--card-border);
+    background: rgba(0,0,0,0.45); color: var(--text);
+    font-family: var(--font-body); font-size: 15px; letter-spacing: 1px;
   }
+  #pwdInput:focus { outline: none; border-color: var(--neon); }
+  .eye {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--muted); font-size: 16px;
+  }
+  .eye:hover { color: var(--neon); }
+  .meter { margin-top: 18px; }
+  .meter-bar {
+    height: 10px; border-radius: 5px; background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%; width: 0%; border-radius: 5px;
+    transition: width 0.4s ease-out, background 0.4s;
+    background: var(--red);
+  }
+  .meter-labels {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-top: 6px;
+  }
+  .verdict {
+    margin-top: 18px; font-family: var(--font-title);
+    font-size: 16px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; min-height: 1.4em;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-top: 18px;
+  }
+  .stat {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(0,255,102,0.2);
+    border-radius: 10px; padding: 12px; text-align: center;
+  }
+  .stat .val { font-family: var(--font-title); font-size: 17px; font-weight: 700; color: var(--text); }
+  .stat .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .findings { margin-top: 18px; font-size: 12px; line-height: 1.8; }
+  .findings div::before { content: '> '; color: var(--neon); }
+  .findings div.bad-f::before { content: '> '; color: var(--red); }
+  .findings div.ok-f::before { content: '> '; color: var(--neon); }
+  .note { margin-top: 14px; font-size: 10px; color: var(--muted); }
+
+  .soon { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0; }
   .soon::before { content: '> '; color: var(--neon); }
   .blink { animation: blink 0.9s step-end infinite; }
   @keyframes blink { 50% { opacity: 0; } }
@@ -132,10 +179,8 @@
 
 <div class="top">
   <a class="back" href="../index.html">&lt; HOME</a>
-  <div>
-    <h1>SecureScan</h1>
-  </div>
-  <span class="ver">v0.1.0</span>
+  <div><h1>SecureScan</h1></div>
+  <span class="ver">v0.2.0</span>
 </div>
 
 <div class="tabs">
@@ -165,7 +210,29 @@
 <!-- PASSWORD -->
 <section class="panel" id="panel-password">
   <h2>Password Strength</h2>
-  <p class="soon">module under construction<span class="blink">_</span></p>
+  <p class="desc">Type a password to analyze it. Everything is calculated on this device — the password is never sent anywhere or saved.</p>
+
+  <div class="pwd-wrap">
+    <input type="password" id="pwdInput" placeholder="Type a password..." autocomplete="off">
+    <button class="eye" id="eyeBtn" title="Show / hide">👁</button>
+  </div>
+
+  <div class="meter">
+    <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="meter-labels"><span>Weak</span><span>Fair</span><span>Strong</span><span>Fortress</span></div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <div class="stats-grid">
+    <div class="stat"><div class="val" id="stEntropy">—</div><div class="lbl">entropy, bits</div></div>
+    <div class="stat"><div class="val" id="stCrack">—</div><div class="lbl">crack time</div></div>
+    <div class="stat"><div class="val" id="stLength">—</div><div class="lbl">length</div></div>
+    <div class="stat"><div class="val" id="stVariety">—</div><div class="lbl">char types</div></div>
+  </div>
+
+  <div class="findings" id="findings"></div>
+  <div class="note">Crack time is estimated for a powerful offline attack (~100 billion guesses per second). Real attackers are usually much slower.</div>
 </section>
 
 <!-- PHISHING -->
@@ -192,7 +259,7 @@
     document.getElementById('panel-' + t.dataset.panel).classList.add('active');
   }));
 
-  // ---- Gather real device data ----
+  // ================= SCAN MODULE =================
   function detectBrowser() {
     const ua = navigator.userAgent;
     if (ua.includes('Edg/'))  return ['Microsoft Edge', ua.split('Edg/')[1]];
@@ -202,7 +269,6 @@
     if (ua.includes('Safari/')) return ['Safari', ua.split('Version/')[1].split(' ')[0]];
     return ['Unknown', ''];
   }
-
   function detectOS() {
     const ua = navigator.userAgent;
     if (ua.includes('Windows NT 10')) return 'Windows 10/11';
@@ -212,26 +278,23 @@
     if (ua.includes('Linux')) return 'Linux';
     return 'Unknown';
   }
-
   function buildChecks() {
     const [bName, bVer] = detectBrowser();
-    const checks = [
-      { label: 'Connection',           value: navigator.onLine ? 'Online' : 'Offline',                        status: navigator.onLine ? 'pass' : 'warn' },
-      { label: 'HTTPS (this page)',    value: location.protocol === 'https:' ? 'Encrypted' : 'Not encrypted', status: location.protocol === 'https:' ? 'pass' : 'warn' },
-      { label: 'Browser',              value: bName + ' ' + bVer,                                             status: 'info' },
-      { label: 'Operating system',     value: detectOS(),                                                     status: 'info' },
-      { label: 'Screen',               value: screen.width + 'x' + screen.height + ' @' + devicePixelRatio + 'x', status: 'info' },
-      { label: 'CPU cores',            value: navigator.hardwareConcurrency || 'N/A',                          status: 'info' },
-      { label: 'Device memory',        value: navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'N/A', status: 'info' },
-      { label: 'Language / timezone',  value: navigator.language + ' / ' + Intl.DateTimeFormat().resolvedOptions().timeZone, status: 'info' },
-      { label: 'Cookies enabled',      value: navigator.cookieEnabled ? 'Yes' : 'No',                          status: navigator.cookieEnabled ? 'pass' : 'warn' },
-      { label: 'Do Not Track',         value: navigator.doNotTrack === '1' ? 'Enabled' : 'Disabled',           status: navigator.doNotTrack === '1' ? 'pass' : 'info' },
-      { label: 'Touch input',          value: ('ontouchstart' in window) ? 'Supported' : 'Not detected',       status: 'info' }
+    return [
+      { label: 'Connection',          value: navigator.onLine ? 'Online' : 'Offline',                        status: navigator.onLine ? 'pass' : 'warn' },
+      { label: 'HTTPS (this page)',   value: location.protocol === 'https:' ? 'Encrypted' : 'Not encrypted', status: location.protocol === 'https:' ? 'pass' : 'warn' },
+      { label: 'Browser',             value: bName + ' ' + bVer,                                             status: 'info' },
+      { label: 'Operating system',    value: detectOS(),                                                     status: 'info' },
+      { label: 'Screen',              value: screen.width + 'x' + screen.height + ' @' + devicePixelRatio + 'x', status: 'info' },
+      { label: 'CPU cores',           value: navigator.hardwareConcurrency || 'N/A',                          status: 'info' },
+      { label: 'Device memory',       value: navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'N/A', status: 'info' },
+      { label: 'Language / timezone', value: navigator.language + ' / ' + Intl.DateTimeFormat().resolvedOptions().timeZone, status: 'info' },
+      { label: 'Cookies enabled',     value: navigator.cookieEnabled ? 'Yes' : 'No',                          status: navigator.cookieEnabled ? 'pass' : 'warn' },
+      { label: 'Do Not Track',        value: navigator.doNotTrack === '1' ? 'Enabled' : 'Disabled',           status: navigator.doNotTrack === '1' ? 'pass' : 'info' },
+      { label: 'Touch input',         value: ('ontouchstart' in window) ? 'Supported' : 'Not detected',       status: 'info' }
     ];
-    return checks;
   }
 
-  // ---- Scan animation ----
   const scanBtn = document.getElementById('startScan');
   const scanLog = document.getElementById('scanLog');
   const progressFill = document.getElementById('progressFill');
@@ -251,11 +314,8 @@
     scanLog.innerHTML = '';
     report.classList.remove('show');
     let step = 0;
-
     const timer = setInterval(() => {
-      if (step > 0) {
-        scanLog.lastChild.className = 'ok';
-      }
+      if (step > 0) scanLog.lastChild.className = 'ok';
       if (step < STEPS.length) {
         const line = document.createElement('div');
         line.className = 'run';
@@ -276,21 +336,134 @@
     const passed = checks.filter(c => c.status === 'pass').length;
     const scored = checks.filter(c => c.status !== 'info').length;
     const score = Math.round(passed / scored * 100);
-
     document.getElementById('scoreNum').textContent = score + '%';
     const table = document.getElementById('reportTable');
     table.innerHTML = '';
     checks.forEach(c => {
+      const badge = c.status === 'pass' ? 'PASS' : c.status === 'warn' ? 'WARN' : 'INFO';
       const row = document.createElement('tr');
-      const badge = c.status === 'pass' ? 'PASS'
-                  : c.status === 'warn' ? 'WARN'
-                  : 'INFO';
-      row.innerHTML = '<td>' + c.label + '</td><td>' + c.value +
-                      ' <span class="' + c.status + '">[' + badge + ']</span></td>';
+      row.innerHTML = '<td>' + c.label + '</td><td>' + c.value + ' <span class="' + c.status + '">[' + badge + ']</span></td>';
       table.appendChild(row);
     });
     report.classList.add('show');
   }
+
+  // ================= PASSWORD MODULE =================
+  const pwdInput  = document.getElementById('pwdInput');
+  const meterFill = document.getElementById('meterFill');
+  const verdict   = document.getElementById('verdict');
+  const findingsEl= document.getElementById('findings');
+  const eyeBtn    = document.getElementById('eyeBtn');
+
+  eyeBtn.addEventListener('click', () => {
+    pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+  });
+
+  const COMMON = [
+    'password','123456','12345678','qwerty','abc123','monkey','dragon','football',
+    'iloveyou','admin','welcome','letmein','sunshine','princess','qwerty123',
+    'пароль','салют','йцукен','люблю','мама','школа','kotik','privet','zdravstvuyte'
+  ];
+
+  function fmtTime(seconds) {
+    if (seconds < 1)            return 'instant';
+    if (seconds < 60)           return Math.round(seconds) + ' sec';
+    if (seconds < 3600)         return Math.round(seconds/60) + ' min';
+    if (seconds < 86400)        return Math.round(seconds/3600) + ' hours';
+    if (seconds < 31536000)     return Math.round(seconds/86400) + ' days';
+    const years = seconds/31536000;
+    if (years < 1000)           return Math.round(years) + ' years';
+    if (years < 1e6)            return Math.round(years/1e3) + ' thousand years';
+    if (years < 1e9)            return Math.round(years/1e6) + ' million years';
+    if (years < 1e12)           return Math.round(years/1e9) + ' billion years';
+    return 'practically forever';
+  }
+
+  function analyze() {
+    const pwd = pwdInput.value;
+
+    if (!pwd) {
+      meterFill.style.width = '0%';
+      verdict.textContent = '';
+      verdict.style.color = '';
+      document.getElementById('stEntropy').textContent = '—';
+      document.getElementById('stCrack').textContent = '—';
+      document.getElementById('stLength').textContent = '—';
+      document.getElementById('stVariety').textContent = '—';
+      findingsEl.innerHTML = '';
+      return;
+    }
+
+    // Character classes
+    const hasLower = /[a-zа-я]/.test(pwd);
+    const hasUpper = /[A-ZА-Я]/.test(pwd);
+    const hasDigit = /[0-9]/.test(pwd);
+    const hasSymbol = /[^a-zA-Z0-9а-яА-Я]/.test(pwd);
+    let pool = 0;
+    if (hasLower) pool += 33;
+    if (hasUpper) pool += 33;
+    if (hasDigit) pool += 10;
+    if (hasSymbol) pool += 33;
+
+    // Entropy
+    const entropy = pwd.length * Math.log2(pool || 1);
+
+    // Crack time at 100 billion guesses/sec
+    const seconds = Math.pow(2, entropy - 37); // log2(1e11) ≈ 36.5
+
+    // Score 0..100
+    let score = Math.min(100, Math.round(entropy / 120 * 100));
+    const findings = [];
+
+    if (pwd.length < 8) { score -= 30; findings.push(['bad', 'Too short: under 8 characters.']); }
+    else if (pwd.length < 12) { findings.push(['bad', 'Short: 12+ characters recommended.']); }
+    else findings.push(['ok', 'Good length: ' + pwd.length + ' characters.']);
+
+    if (!hasUpper) findings.push(['bad', 'No uppercase letters.']);
+    if (!hasDigit) findings.push(['bad', 'No digits.']);
+    if (!hasSymbol) findings.push(['bad', 'No special symbols.']);
+
+    const lower = pwd.toLowerCase();
+    if (COMMON.some(w => lower.includes(w))) {
+      score = Math.min(score, 15);
+      findings.push(['bad', 'Contains a well-known password word — it will be cracked first.']);
+    }
+
+    if (/(.)\1{2,}/.test(pwd)) { score -= 10; findings.push(['bad', 'Repeated characters in a row (aaa, 111).']); }
+    if (/^[0-9]+$/.test(pwd)) { score = Math.min(score, 10); findings.push(['bad', 'Digits only — very easy to brute-force.']); }
+    if (/(012|123|234|345|456|567|678|789|qwe|wer|asd)/i.test(pwd)) { score -= 10; findings.push(['bad', 'Contains keyboard sequence (123, qwerty).']); }
+
+    score = Math.max(0, Math.min(100, score));
+
+    // Render
+    meterFill.style.width = score + '%';
+    meterFill.style.background = score < 35 ? 'var(--red)' : score < 65 ? 'var(--amber)' : 'var(--neon)';
+
+    const v = score < 35 ? ['Very weak', 'var(--red)']
+            : score < 65 ? ['Fair', 'var(--amber)']
+            : score < 85 ? ['Strong', 'var(--neon)']
+            : ['Fortress', 'var(--neon)'];
+    verdict.textContent = 'Verdict: ' + v[0];
+    verdict.style.color = v[1];
+
+    document.getElementById('stEntropy').textContent = Math.round(entropy);
+    document.getElementById('stCrack').textContent = fmtTime(seconds);
+    document.getElementById('stLength').textContent = pwd.length;
+    document.getElementById('stVariety').textContent = [hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length + ' / 4';
+
+    findingsEl.innerHTML = '';
+    findings.forEach(([cls, text]) => {
+      const div = document.createElement('div');
+      div.className = cls === 'bad' ? 'bad-f' : 'ok-f';
+      div.textContent = text;
+      findingsEl.appendChild(div);
+    });
+  }
+
+  pwdInput.addEventListener('input', analyze);
+
+  // ================= (resized handler) =================
+  const canvas = null; // no matrix on scanner — keep light & fast
 </script>
 
 </body>
