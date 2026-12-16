@@ -2,7 +2,7 @@
   "name": "SecureScan",
   "short_name": "SecureScan",
   "description": "Local security scanner for device, passwords and links",
-  "start_url": "/",
+  "start_url": "/scanner/",
   "display": "standalone",
   "background_color": "#1a1a2e",
   "theme_color": "#00ff66",
