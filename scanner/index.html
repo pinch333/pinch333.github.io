@@ -132,10 +132,7 @@
   }
   .eye:hover { color: var(--neon); }
   .meter { margin-top: 18px; }
-  .meter-bar {
-    height: 10px; border-radius: 5px; background: rgba(255,255,255,0.08);
-    overflow: hidden;
-  }
+  .meter-bar { height: 10px; border-radius: 5px; background: rgba(255,255,255,0.08); overflow: hidden; }
   .meter-fill {
     height: 100%; width: 0%; border-radius: 5px;
     transition: width 0.4s ease-out, background 0.4s;
@@ -189,6 +186,63 @@
   .ph-verdict.danger { background: rgba(255,95,87,0.10);  border: 1px solid var(--red);   color: var(--red); }
   .ph-note { font-size: 10px; color: var(--muted); margin-top: 10px; }
 
+  /* ---- Journal module ---- */
+  .journal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; gap: 10px; flex-wrap: wrap;
+  }
+  .clear-btn {
+    padding: 8px 14px; border: 1px solid rgba(255,95,87,0.5); border-radius: 6px;
+    background: rgba(255,95,87,0.08); color: var(--red);
+    font-family: var(--font-body); font-size: 11px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: 0.3s;
+  }
+  .clear-btn:hover { background: rgba(255,95,87,0.2); }
+  .journal { display: flex; flex-direction: column; gap: 12px; }
+  .j-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0; }
+  .j-empty::before { content: '> '; color: var(--neon); }
+  .entry {
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(0,255,102,0.25);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .entry-time { font-size: 10px; color: var(--muted); letter-spacing: 1px; margin-bottom: 6px; }
+  .entry-row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .entry-type {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .entry-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 20px; text-transform: uppercase;
+  }
+  .entry-badge.safe   { background: rgba(0,255,102,0.12);  color: var(--neon); }
+  .entry-badge.sus    { background: rgba(254,188,46,0.12); color: var(--amber); }
+  .entry-badge.danger { background: rgba(255,95,87,0.12);  color: var(--red); }
+  .entry-badge.info   { background: rgba(109,179,242,0.12); color: #6db3f2; }
+  .entry-detail { font-size: 12px; color: var(--muted); margin-top: 8px; word-break: break-all; }
+  .entry-note-label {
+    font-size: 10px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-top: 10px; margin-bottom: 4px;
+  }
+  .entry-note {
+    width: 100%; padding: 8px 10px;
+    border: 1px solid rgba(0,255,102,0.3); border-radius: 6px;
+    background: rgba(0,0,0,0.4); color: var(--text);
+    font-family: var(--font-body); font-size: 12px;
+    resize: vertical; min-height: 40px;
+  }
+  .entry-note:focus { outline: none; border-color: var(--neon); }
+  .del-entry {
+    margin-top: 8px; padding: 5px 12px;
+    border: 1px solid rgba(255,95,87,0.5); border-radius: 6px;
+    background: rgba(255,95,87,0.08); color: var(--red);
+    font-family: var(--font-body); font-size: 10px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: 0.3s;
+  }
+  .del-entry:hover { background: rgba(255,95,87,0.2); }
+
   .soon { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0; }
   .soon::before { content: '> '; color: var(--neon); }
   .blink { animation: blink 0.9s step-end infinite; }
@@ -202,7 +256,7 @@
 <div class="top">
   <a class="back" href="../index.html">&lt; HOME</a>
   <div><h1>SecureScan</h1></div>
-  <span class="ver">v0.3.0</span>
+  <span class="ver">v0.4.0</span>
 </div>
 
 <div class="tabs">
@@ -232,7 +286,7 @@
 <!-- PASSWORD -->
 <section class="panel" id="panel-password">
   <h2>Password Strength</h2>
-  <p class="desc">Type a password to analyze it. Everything is calculated on this device — the password is never sent anywhere or saved.</p>
+  <p class="desc">Type a password to analyze it. Everything is calculated on this device — the password is never sent anywhere or saved. Only the verdict (not the password itself!) goes to the Journal.</p>
 
   <div class="pwd-wrap">
     <input type="password" id="pwdInput" placeholder="Type a password..." autocomplete="off">
@@ -276,7 +330,14 @@
 <!-- JOURNAL -->
 <section class="panel" id="panel-journal">
   <h2>Journal</h2>
-  <p class="soon">module under construction<span class="blink">_</span></p>
+  <p class="desc">All checks are logged here automatically and stored on this device only. Add your own notes to any entry.</p>
+
+  <div class="journal-head">
+    <span id="journalCount" style="font-size:12px;color:var(--muted);"></span>
+    <button class="clear-btn" id="clearJournal">Clear all</button>
+  </div>
+
+  <div class="journal" id="journalList"></div>
 </section>
 
 <footer>SecureScan // runs locally in your browser</footer>
@@ -289,7 +350,110 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     t.classList.add('active');
     document.getElementById('panel-' + t.dataset.panel).classList.add('active');
+    if (t.dataset.panel === 'journal') renderJournal();
   }));
+
+  // ================= JOURNAL CORE =================
+  const JKEY = 'securescan_journal_v1';
+
+  function loadJournal() {
+    try { return JSON.parse(localStorage.getItem(JKEY)) || []; }
+    catch (e) { return []; }
+  }
+  function saveJournal(list) {
+    try { localStorage.setItem(JKEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  // type: 'scan' | 'password' | 'phishing'
+  // badge: 'safe' | 'sus' | 'danger' | 'info'
+  // detail: короткая расшифровка (без секретов!)
+  function addJournalEntry(type, badge, detail) {
+    const list = loadJournal();
+    list.unshift({
+      id: Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      time: new Date().toLocaleString('en-GB', { hour12: false }),
+      type: type,
+      badge: badge,
+      detail: detail,
+      note: ''
+    });
+    // храним не больше 100 записей
+    if (list.length > 100) list.length = 100;
+    saveJournal(list);
+  }
+
+  function renderJournal() {
+    const list = loadJournal();
+    const container = document.getElementById('journalList');
+    document.getElementById('journalCount').textContent =
+      list.length ? list.length + ' record' + (list.length > 1 ? 's' : '') : '';
+
+    if (!list.length) {
+      container.innerHTML = '<div class="j-empty">journal is empty — run a scan or check a link</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(entry => {
+      const el = document.createElement('div');
+      el.className = 'entry';
+
+      const time = document.createElement('div');
+      time.className = 'entry-time';
+      time.textContent = entry.time;
+
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+      const typeEl = document.createElement('div');
+      typeEl.className = 'entry-type';
+      typeEl.textContent = entry.type;
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'entry-badge ' + entry.badge;
+      badgeEl.textContent = entry.badge;
+      row.appendChild(typeEl);
+      row.appendChild(badgeEl);
+
+      const detail = document.createElement('div');
+      detail.className = 'entry-detail';
+      detail.textContent = entry.detail;
+
+      const noteLabel = document.createElement('div');
+      noteLabel.className = 'entry-note-label';
+      noteLabel.textContent = 'your note';
+
+      const note = document.createElement('textarea');
+      note.className = 'entry-note';
+      note.placeholder = 'add a note...';
+      note.value = entry.note || '';
+      note.addEventListener('input', () => {
+        const fresh = loadJournal();
+        const found = fresh.find(x => x.id === entry.id);
+        if (found) { found.note = note.value; saveJournal(fresh); }
+      });
+
+      const del = document.createElement('button');
+      del.className = 'del-entry';
+      del.textContent = 'Delete';
+      del.addEventListener('click', () => {
+        const fresh = loadJournal().filter(x => x.id !== entry.id);
+        saveJournal(fresh);
+        renderJournal();
+      });
+
+      el.appendChild(time);
+      el.appendChild(row);
+      el.appendChild(detail);
+      el.appendChild(noteLabel);
+      el.appendChild(note);
+      el.appendChild(del);
+      container.appendChild(el);
+    });
+  }
+
+  document.getElementById('clearJournal').addEventListener('click', () => {
+    saveJournal([]);
+    renderJournal();
+  });
 
   // ================= SCAN MODULE =================
   function detectBrowser() {
@@ -368,6 +532,7 @@
     const passed = checks.filter(c => c.status === 'pass').length;
     const scored = checks.filter(c => c.status !== 'info').length;
     const score = Math.round(passed / scored * 100);
+
     document.getElementById('scoreNum').textContent = score + '%';
     const table = document.getElementById('reportTable');
     table.innerHTML = '';
@@ -378,6 +543,15 @@
       table.appendChild(row);
     });
     report.classList.add('show');
+
+    const bName = checks[2].value;
+    const warnCount = checks.filter(c => c.status === 'warn').length;
+    addJournalEntry(
+      'scan: device audit',
+      score === 100 ? 'safe' : warnCount ? 'sus' : 'info',
+      'Secure score ' + score + '% — ' + bName + ', ' + checks[3].value +
+      (warnCount ? ', ' + warnCount + ' warning(s)' : ', no warnings')
+    );
   }
 
   // ================= PASSWORD MODULE =================
@@ -411,6 +585,8 @@
     return 'practically forever';
   }
 
+  let lastLoggedPwd = '';
+
   function analyze() {
     const pwd = pwdInput.value;
 
@@ -423,6 +599,7 @@
       document.getElementById('stLength').textContent = '—';
       document.getElementById('stVariety').textContent = '—';
       findingsEl.innerHTML = '';
+      lastLoggedPwd = '';
       return;
     }
 
@@ -465,10 +642,10 @@
     meterFill.style.width = score + '%';
     meterFill.style.background = score < 35 ? 'var(--red)' : score < 65 ? 'var(--amber)' : 'var(--neon)';
 
-    const v = score < 35 ? ['Very weak', 'var(--red)']
-            : score < 65 ? ['Fair', 'var(--amber)']
-            : score < 85 ? ['Strong', 'var(--neon)']
-            : ['Fortress', 'var(--neon)'];
+    const v = score < 35 ? ['Very weak', 'var(--red)', 'danger']
+            : score < 65 ? ['Fair', 'var(--amber)', 'sus']
+            : score < 85 ? ['Strong', 'var(--neon)', 'safe']
+            : ['Fortress', 'var(--neon)', 'safe'];
     verdict.textContent = 'Verdict: ' + v[0];
     verdict.style.color = v[1];
 
@@ -484,9 +661,25 @@
       div.textContent = text;
       findingsEl.appendChild(div);
     });
+
+    // В журнал пишем ТОЛЬКО вердикт, никогда сам пароль
+    lastLoggedPwd = v[0];
   }
 
   pwdInput.addEventListener('input', analyze);
+
+  // Записываем в журнал при уходе из поля — раз за один пароль
+  pwdInput.addEventListener('blur', () => {
+    const pwd = pwdInput.value;
+    if (!pwd || !lastLoggedPwd) return;
+    const score = parseInt(meterFill.style.width) || 0;
+    addJournalEntry(
+      'password check',
+      lastLoggedPwd === 'Very weak' ? 'danger' : lastLoggedPwd === 'Fair' ? 'sus' : 'safe',
+      'Verdict: ' + lastLoggedPwd + ' (' + score + '%) — password itself NOT saved'
+    );
+    lastLoggedPwd = '';
+  });
 
   // ================= PHISHING MODULE =================
   const urlInput    = document.getElementById('urlInput');
@@ -495,7 +688,6 @@
   const phText      = document.getElementById('phText');
   const phFindings  = document.getElementById('phFindings');
 
-  // well-known brands that fraudsters love to impersonate
   const BRANDS = [
     'paypal','sber','sberbank','vkontakte','vk.com','odnoklassniki','ok.ru',
     'ozon','wildberries','yandex','google','microsoft','apple','icloud',
@@ -503,24 +695,25 @@
     'gazprom','tinkoff','vtb','aliexpress','avito'
   ];
 
-  // TLD zones frequently abused by fraudsters (free / cheap registration)
   const RISKY_TLD = ['tk','xyz','top','gq','cf','ml','click','link','zip','mov','work','rest','icu','buzz'];
+
+  let lastLoggedUrl = '';
 
   function checkLink() {
     const raw = urlInput.value.trim();
     phFindings.innerHTML = '';
     phVerdictEl.className = 'ph-verdict';
 
-    if (!raw) return;
+    if (!raw) { lastLoggedUrl = ''; return; }
 
     let url;
     try {
-      // allow user to paste without protocol
       url = new URL(raw.includes('://') ? raw : 'http://' + raw);
     } catch (e) {
       phIcon.textContent = '?';
       phText.textContent = 'Cannot parse — not a valid link';
       phVerdictEl.classList.add('sus', 'show');
+      lastLoggedUrl = 'unparsed';
       return;
     }
 
@@ -533,10 +726,9 @@
     const full     = raw.toLowerCase();
 
     const findings = [];
-    let danger = 0;   // heavy signs
-    let sus = 0;      // light signs
+    let danger = 0;
+    let sus = 0;
 
-    // 1. Protocol
     if (proto !== 'https') {
       findings.push(['warn-f', 'No HTTPS — data goes in plain text.']);
       sus++;
@@ -544,25 +736,21 @@
       findings.push(['ok-f', 'Encrypted connection (HTTPS).']);
     }
 
-    // 2. IP instead of domain
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
       findings.push(['bad-f', 'Raw IP address instead of a domain — a classic phishing trick.']);
       danger += 2;
     }
 
-    // 3. @ in URL (everything before it is ignored by the browser)
     if (full.includes('@') && !raw.startsWith('mailto:')) {
       findings.push(['bad-f', 'Contains "@" — the part before it is a decoy, the real site is after it.']);
       danger += 2;
     }
 
-    // 4. Punycode (lookalike domains)
     if (host.includes('xn--')) {
       findings.push(['bad-f', 'Punycode domain (xn--) — may imitate letters of a real brand.']);
       danger += 2;
     }
 
-    // 5. Deep subdomains
     if (parts.length >= 5) {
       findings.push(['bad-f', 'Too many levels in the domain (' + parts.length + ') — a fake hidden in subdomains.']);
       danger++;
@@ -571,32 +759,24 @@
       sus++;
     }
 
-    // 6. Brand name in a subdomain (paypal.security-check.ru → real domain is security-check.ru)
     const brandInSub = BRANDS.find(b => sub.includes(b));
-    if (brandInSub && !host.endsWith(brandInSub.replace('vk.com','vk.com').split('.').pop()) || (brandInSub && domain.indexOf(brandInSub.split('.')[0]) === -1)) {
+    const brandCore = brandInSub ? brandInSub.split('.')[0] : null;
+    if (brandInSub && !domain.includes(brandCore)) {
       findings.push(['bad-f', 'Brand name "' + brandInSub + '" in the subdomain, but the real domain is "' + domain + '" — typical impersonation.']);
       danger += 2;
     }
 
-    // 7. Typosquatting: 1/0 swap, extra hyphens
-    const typos = BRANDS.map(b => b.split('.')[0]).filter(b => b.length > 3);
     const coreName = parts.length >= 2 ? parts[parts.length - 2] : host;
-    if (typos.some(b => coreName.replace(/[1l]/g, 'i').replace(/[0]/g, 'o') !== coreName && coreName.includes(b.slice(0, 3)))) {
-      findings.push(['warn-f', 'Domain looks like a misspelled brand name.']);
-      danger++;
-    }
     if ((coreName.match(/-/g) || []).length >= 2) {
       findings.push(['warn-f', 'Many hyphens in the domain name — often used by fakes.']);
       sus++;
     }
 
-    // 8. Risky TLD
     if (RISKY_TLD.includes(tld)) {
       findings.push(['warn-f', 'Domain zone ".' + tld + '" is often abused by fraudsters (cheap/free registration).']);
       sus++;
     }
 
-    // 9. Alarming words in the URL
     const bait = ['login','verify','secure','account','update','confirm','recovery','bonus','prize','winner','gift'];
     const foundBait = bait.filter(w => full.includes(w));
     if (foundBait.length) {
@@ -604,13 +784,11 @@
       sus += foundBait.length >= 2 ? 1 : 0;
     }
 
-    // 10. Very long URL
     if (raw.length > 120) {
       findings.push(['warn-f', 'Very long link (' + raw.length + ' chars) — often used to hide the real address.']);
       sus++;
     }
 
-    // Verdict
     phFindings.innerHTML = '';
     findings.forEach(([cls, text]) => {
       const div = document.createElement('div');
@@ -624,18 +802,34 @@
       phIcon.textContent = '✕';
       phText.textContent = 'DANGEROUS — strong phishing signs detected';
       phVerdictEl.classList.add('danger');
+      lastLoggedUrl = 'danger';
     } else if (danger === 1 || sus >= 2) {
       phIcon.textContent = '!';
       phText.textContent = 'SUSPICIOUS — do not enter any data here';
       phVerdictEl.classList.add('sus');
+      lastLoggedUrl = 'sus';
     } else {
       phIcon.textContent = '✓';
       phText.textContent = 'No obvious signs of phishing';
       phVerdictEl.classList.add('safe');
+      lastLoggedUrl = 'safe';
     }
   }
 
   urlInput.addEventListener('input', checkLink);
+
+  urlInput.addEventListener('blur', () => {
+    const raw = urlInput.value.trim();
+    if (!raw || !lastLoggedUrl) return;
+    const badge = lastLoggedUrl === 'danger' ? 'danger' : lastLoggedUrl === 'sus' ? 'sus' : 'safe';
+    const label = lastLoggedUrl === 'danger' ? 'DANGEROUS' : lastLoggedUrl === 'sus' ? 'SUSPICIOUS' : 'SAFE';
+    const shortLink = raw.length > 60 ? raw.slice(0, 60) + '...' : raw;
+    addJournalEntry('phishing check', badge, 'Verdict: ' + label + ' — link: ' + shortLink);
+    lastLoggedUrl = '';
+  });
+
+  // Рендерим журнал сразу при загрузке
+  renderJournal();
 </script>
 
 </body>
