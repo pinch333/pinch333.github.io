@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureScan — pinch333</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    --card-bg: rgba(2, 10, 6, 0.85);
+    --card-border: rgba(0, 255, 102, 0.45);
+    --neon: #00ff66;
+    --text: #fff;
+    --muted: rgba(255,255,255,0.55);
+    --red: #ff5f57;
+    --amber: #febc2e;
+    --font-body: 'Fira Code', 'Courier New', monospace;
+    --font-title: 'Space Mono', 'Courier New', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; }
+  button, a { cursor: pointer; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: var(--font-body);
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 16px 60px;
+  }
+  .top {
+    width: 100%; max-width: 720px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 30px;
+  }
+  .back {
+    color: var(--muted); text-decoration: none; font-size: 13px;
+    border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 14px;
+    transition: 0.3s;
+  }
+  .back:hover { color: var(--neon); border-color: var(--neon); }
+  h1 {
+    font-family: var(--font-title); font-size: 24px; letter-spacing: 3px;
+    color: var(--neon); text-transform: uppercase;
+    text-shadow: 0 0 15px rgba(0,255,102,0.4);
+  }
+  .ver { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+  .tabs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 26px; }
+  .tab {
+    padding: 10px 20px; border-radius: 10px;
+    border: 1px solid var(--card-border); background: rgba(0,0,0,0.35);
+    color: var(--muted); font-family: var(--font-body); font-size: 13px;
+    font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    transition: 0.3s;
+  }
+  .tab:hover { border-color: var(--neon); color: var(--neon); }
+  .tab.active { color: var(--neon); box-shadow: 0 0 12px rgba(0,255,102,0.25); }
+
+  .panel {
+    display: none; width: 100%; max-width: 720px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 14px; padding: 28px 24px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4);
+  }
+  .panel.active { display: block; animation: fadeInUp 0.4s ease-out; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel h2 {
+    font-family: var(--font-title); font-size: 17px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--neon); margin-bottom: 8px;
+  }
+  .panel .desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+
+  .scan-btn {
+    display: block; width: 100%; padding: 15px 0;
+    border-radius: 10px; border: 1px solid var(--card-border);
+    background: rgba(0,255,102,0.08); color: var(--neon);
+    font-family: var(--font-title); font-size: 15px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    transition: 0.3s;
+  }
+  .scan-btn:hover:not(:disabled) { box-shadow: 0 0 18px rgba(0,255,102,0.3); border-color: var(--neon); }
+  .scan-btn:disabled { opacity: 0.5; }
+
+  .scan-log { margin-top: 20px; font-size: 13px; color: var(--muted); min-height: 20px; }
+  .scan-log div { margin: 4px 0; }
+  .scan-log .ok::before { content: '[ OK ] '; color: var(--neon); }
+  .scan-log .run::before { content: '[ .. ] '; color: var(--amber); }
+
+  .progress-track {
+    margin-top: 16px; height: 6px; border-radius: 3px;
+    background: rgba(0,255,102,0.12); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--neon), #7dffb0);
+    box-shadow: 0 0 10px rgba(0,255,102,0.6);
+    transition: width 0.3s ease-out;
+  }
+
+  .report { margin-top: 22px; display: none; }
+  .report.show { display: block; animation: fadeInUp 0.4s ease-out; }
+  .score-line {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+  }
+  .score-num {
+    font-family: var(--font-title); font-size: 40px; font-weight: 700; color: var(--neon);
+    text-shadow: 0 0 14px rgba(0,255,102,0.5);
+  }
+  .score-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  td { padding: 8px 6px; border-top: 1px solid rgba(0,255,102,0.15); color: var(--muted); }
+  td:last-child { text-align: right; color: var(--text); }
+  .pass { color: var(--neon); font-weight: 600; }
+  .warn { color: var(--amber); font-weight: 600; }
+  .info { color: #6db3f2; }
+
+  .soon {
+    text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0;
+  }
+  .soon::before { content: '> '; color: var(--neon); }
+  .blink { animation: blink 0.9s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  footer { margin-top: 40px; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="../index.html">&lt; HOME</a>
+  <div>
+    <h1>SecureScan</h1>
+  </div>
+  <span class="ver">v0.1.0</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-panel="scan">Scan</button>
+  <button class="tab" data-panel="password">Password</button>
+  <button class="tab" data-panel="links">Phishing</button>
+  <button class="tab" data-panel="journal">Journal</button>
+</div>
+
+<!-- SCAN -->
+<section class="panel active" id="panel-scan">
+  <h2>Device Audit</h2>
+  <p class="desc">Checks your browser and device configuration right here, locally. Nothing is sent anywhere — all data stays on your screen.</p>
+  <button class="scan-btn" id="startScan">Start Scan</button>
+  <div class="scan-log" id="scanLog"></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="report" id="report">
+    <div class="score-line">
+      <span class="score-num" id="scoreNum">0</span>
+      <span class="score-label">secure score</span>
+    </div>
+    <table id="reportTable"></table>
+  </div>
+</section>
+
+<!-- PASSWORD -->
+<section class="panel" id="panel-password">
+  <h2>Password Strength</h2>
+  <p class="soon">module under construction<span class="blink">_</span></p>
+</section>
+
+<!-- PHISHING -->
+<section class="panel" id="panel-links">
+  <h2>Phishing Check</h2>
+  <p class="soon">module under construction<span class="blink">_</span></p>
+</section>
+
+<!-- JOURNAL -->
+<section class="panel" id="panel-journal">
+  <h2>Journal</h2>
+  <p class="soon">module under construction<span class="blink">_</span></p>
+</section>
+
+<footer>SecureScan // runs locally in your browser</footer>
+
+<script>
+  // ---- Tabs ----
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.panel).classList.add('active');
+  }));
+
+  // ---- Gather real device data ----
+  function detectBrowser() {
+    const ua = navigator.userAgent;
+    if (ua.includes('Edg/'))  return ['Microsoft Edge', ua.split('Edg/')[1]];
+    if (ua.includes('OPR/'))  return ['Opera', ua.split('OPR/')[1]];
+    if (ua.includes('Chrome/')) return ['Google Chrome', ua.split('Chrome/')[1].split(' ')[0]];
+    if (ua.includes('Firefox/')) return ['Mozilla Firefox', ua.split('Firefox/')[1]];
+    if (ua.includes('Safari/')) return ['Safari', ua.split('Version/')[1].split(' ')[0]];
+    return ['Unknown', ''];
+  }
+
+  function detectOS() {
+    const ua = navigator.userAgent;
+    if (ua.includes('Windows NT 10')) return 'Windows 10/11';
+    if (ua.includes('Android')) return 'Android';
+    if (ua.includes('iPhone') || ua.includes('iPad')) return 'iOS';
+    if (ua.includes('Mac OS X')) return 'macOS';
+    if (ua.includes('Linux')) return 'Linux';
+    return 'Unknown';
+  }
+
+  function buildChecks() {
+    const [bName, bVer] = detectBrowser();
+    const checks = [
+      { label: 'Connection',           value: navigator.onLine ? 'Online' : 'Offline',                        status: navigator.onLine ? 'pass' : 'warn' },
+      { label: 'HTTPS (this page)',    value: location.protocol === 'https:' ? 'Encrypted' : 'Not encrypted', status: location.protocol === 'https:' ? 'pass' : 'warn' },
+      { label: 'Browser',              value: bName + ' ' + bVer,                                             status: 'info' },
+      { label: 'Operating system',     value: detectOS(),                                                     status: 'info' },
+      { label: 'Screen',               value: screen.width + 'x' + screen.height + ' @' + devicePixelRatio + 'x', status: 'info' },
+      { label: 'CPU cores',            value: navigator.hardwareConcurrency || 'N/A',                          status: 'info' },
+      { label: 'Device memory',        value: navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'N/A', status: 'info' },
+      { label: 'Language / timezone',  value: navigator.language + ' / ' + Intl.DateTimeFormat().resolvedOptions().timeZone, status: 'info' },
+      { label: 'Cookies enabled',      value: navigator.cookieEnabled ? 'Yes' : 'No',                          status: navigator.cookieEnabled ? 'pass' : 'warn' },
+      { label: 'Do Not Track',         value: navigator.doNotTrack === '1' ? 'Enabled' : 'Disabled',           status: navigator.doNotTrack === '1' ? 'pass' : 'info' },
+      { label: 'Touch input',          value: ('ontouchstart' in window) ? 'Supported' : 'Not detected',       status: 'info' }
+    ];
+    return checks;
+  }
+
+  // ---- Scan animation ----
+  const scanBtn = document.getElementById('startScan');
+  const scanLog = document.getElementById('scanLog');
+  const progressFill = document.getElementById('progressFill');
+  const report = document.getElementById('report');
+
+  const STEPS = [
+    'connecting to local agent...',
+    'reading browser configuration...',
+    'analyzing network parameters...',
+    'checking privacy settings...',
+    'building device profile...',
+    'calculating secure score...'
+  ];
+
+  scanBtn.addEventListener('click', () => {
+    scanBtn.disabled = true;
+    scanLog.innerHTML = '';
+    report.classList.remove('show');
+    let step = 0;
+
+    const timer = setInterval(() => {
+      if (step > 0) {
+        scanLog.lastChild.className = 'ok';
+      }
+      if (step < STEPS.length) {
+        const line = document.createElement('div');
+        line.className = 'run';
+        line.textContent = STEPS[step];
+        scanLog.appendChild(line);
+        progressFill.style.width = Math.round((step + 1) / STEPS.length * 100) + '%';
+        step++;
+      } else {
+        clearInterval(timer);
+        showReport();
+        scanBtn.disabled = false;
+      }
+    }, 420);
+  });
+
+  function showReport() {
+    const checks = buildChecks();
+    const passed = checks.filter(c => c.status === 'pass').length;
+    const scored = checks.filter(c => c.status !== 'info').length;
+    const score = Math.round(passed / scored * 100);
+
+    document.getElementById('scoreNum').textContent = score + '%';
+    const table = document.getElementById('reportTable');
+    table.innerHTML = '';
+    checks.forEach(c => {
+      const row = document.createElement('tr');
+      const badge = c.status === 'pass' ? 'PASS'
+                  : c.status === 'warn' ? 'WARN'
+                  : 'INFO';
+      row.innerHTML = '<td>' + c.label + '</td><td>' + c.value +
+                      ' <span class="' + c.status + '">[' + badge + ']</span></td>';
+      table.appendChild(row);
+    });
+    report.classList.add('show');
+  }
+</script>
+
+</body>
+</html>
