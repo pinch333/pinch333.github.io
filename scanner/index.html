@@ -4,6 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SecureScan — pinch333</title>
+
+<!-- ===== PWA ===== -->
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" sizes="192x192" href="/images/icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="/images/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00ff66">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => console.log('Service Worker: registered'))
+        .catch(err => console.error('Service Worker error:', err));
+    });
+  }
+</script>
+<!-- ===== /PWA ===== -->
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -256,7 +275,7 @@
 <div class="top">
   <a class="back" href="../index.html">&lt; HOME</a>
   <div><h1>SecureScan</h1></div>
-  <span class="ver">v0.4.0</span>
+  <span class="ver">v0.4.0 PWA</span>
 </div>
 
 <div class="tabs">
@@ -364,9 +383,6 @@
     try { localStorage.setItem(JKEY, JSON.stringify(list)); } catch (e) {}
   }
 
-  // type: 'scan' | 'password' | 'phishing'
-  // badge: 'safe' | 'sus' | 'danger' | 'info'
-  // detail: короткая расшифровка (без секретов!)
   function addJournalEntry(type, badge, detail) {
     const list = loadJournal();
     list.unshift({
@@ -377,7 +393,6 @@
       detail: detail,
       note: ''
     });
-    // храним не больше 100 записей
     if (list.length > 100) list.length = 100;
     saveJournal(list);
   }
@@ -662,13 +677,11 @@
       findingsEl.appendChild(div);
     });
 
-    // В журнал пишем ТОЛЬКО вердикт, никогда сам пароль
     lastLoggedPwd = v[0];
   }
 
   pwdInput.addEventListener('input', analyze);
 
-  // Записываем в журнал при уходе из поля — раз за один пароль
   pwdInput.addEventListener('blur', () => {
     const pwd = pwdInput.value;
     if (!pwd || !lastLoggedPwd) return;
