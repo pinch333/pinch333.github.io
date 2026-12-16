@@ -3,292 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>pinch333 | Archive</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a2e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%230e7a3e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23072b18'/%3E%3Cpath d='M20,42C18,22,46,22,44,42C40,36,35,33,32,33C29,33,24,36,20,42Z' fill='%231a1a2e'/%3E%3Crect x='24' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3Crect x='35' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3C/svg%3E">
+<title>pinch333 | Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
-    --text: #fff;
-    --muted: rgba(255,255,255,0.5);
+    --bg: #1a1a2e;
     --card-bg: rgba(2, 10, 6, 0.85);
-    --card-border: rgba(0, 255, 102, 0.45);
+    --border: rgba(0, 255, 102, 0.45);
     --neon: #00ff66;
-    --btn-bg: rgba(255,255,255,0.1);
-    --font-body: 'Fira Code', 'Courier New', monospace;
-    --font-title: 'Space Mono', 'Courier New', monospace;
+    --text: #fff;
+    --muted: rgba(255, 255, 255, 0.5);
+    --font-mono: 'Fira Code', monospace;
+    --font-title: 'Space Mono', monospace;
   }
-  body.light {
-    --bg: linear-gradient(135deg, #e0e7ff, #f0f4ff, #dfe9ff);
-    --text: #1a1a2e;
-    --muted: rgba(20,30,60,0.55);
-    --card-bg: rgba(255,255,255,0.85);
-    --card-border: rgba(14, 122, 62, 0.5);
-    --neon: #0e7a3e;
-    --btn-bg: rgba(255,255,255,0.6);
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     background: var(--bg); color: var(--text);
-    font-family: var(--font-body); min-height: 100vh;
-    display: flex; flex-direction: column;
-    overflow-x: hidden;
+    font-family: var(--font-mono); min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    overflow: hidden;
   }
-  #matrix { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.25; }
-  #glitchTrail { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
-  
-  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes neon-glow {
-    0%, 100% { text-shadow: 0 0 5px var(--neon), 0 0 15px var(--neon); }
-    50% { text-shadow: 0 0 10px var(--neon), 0 0 30px var(--neon), 0 0 10px var(--neon); }
+  #matrix {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1; opacity: 0.2;
   }
-
-  /* Header & Nav */
-  header {
-    padding: 40px 20px; max-width: 1200px; margin: 0 auto;
-    display: flex; justify-content: space-between; align-items: center;
-    width: 100%;
+  .admin-panel {
+    width: 420px; padding: 32px;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   }
-  .back-link {
-    text-decoration: none; color: var(--neon); font-family: var(--font-title);
-    font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
-    border: 1px solid var(--neon); padding: 8px 16px; border-radius: 8px;
-    transition: 0.3s;
-  }
-  .back-link:hover { background: var(--neon); color: #000; }
   h1 {
-    font-family: var(--font-title); font-size: 48px;
-    letter-spacing: 4px; text-transform: uppercase;
-    background: linear-gradient(90deg, var(--neon), #fff);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-family: var(--font-title); font-size: 28px;
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 24px; color: var(--neon);
+    text-align: center;
   }
-
-  /* System Logs (Centered) */
-  .sys-log-container {
-    text-align: center; padding: 40px 20px; max-width: 1200px; margin: 0 auto;
-    color: var(--muted); font-family: var(--font-body); font-size: 14px;
-    text-transform: uppercase; letter-spacing: 2px;
+  .field-group { margin-bottom: 16px; }
+  label {
+    display: block; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 6px;
   }
-
-  /* Grid Cards */
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 30px; padding: 60px 20px; max-width: 1200px; margin: 0 auto;
+  input[type="text"], input[type="password"] {
+    width: 100%; padding: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text);
+    font-family: var(--font-mono); font-size: 13px;
   }
-  .card {
-    background: var(--card-bg); border: 1px solid var(--card-border);
-    border-radius: 12px; padding: 24px; backdrop-filter: blur(10px);
-    transition: 0.3s; position: relative; overflow: hidden;
+  input:focus { outline: none; border-color: var(--neon); }
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; }
+  button {
+    flex: 1; padding: 10px; border: none;
+    border-radius: 6px; font-family: var(--font-mono);
+    font-size: 12px; text-transform: uppercase;
+    cursor: pointer; transition: 0.2s;
   }
-  .card:hover {
-    transform: translateY(-10px); border-color: var(--neon);
-    box-shadow: 0 10px 30px rgba(0,255,102,0.2);
+  .btn-primary {
+    background: var(--neon); color: #000;
+    font-weight: 700;
   }
-  .card h2 {
-    font-family: var(--font-title); font-size: 20px;
-    color: var(--neon); margin-bottom: 12px; text-transform: uppercase;
-    letter-spacing: 1px;
+  .btn-primary:hover { transform: scale(1.02); }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text); border: 1px solid var(--border);
   }
-  .card p { color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
-  .card .meta {
-    font-size: 11px; color: var(--neon); text-transform: uppercase;
-    letter-spacing: 1px; border-top: 1px solid rgba(255,255,255,0.1);
-    padding-top: 10px;
-  }
-
-  /* --- ADMIN PANEL (RESTORED) --- */
-  .fixed-btn {
-    position: fixed; border-radius: 12px;
-    border: 1px solid var(--card-border); background: var(--btn-bg);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    z-index: 100; transition: transform 0.3s, border-color 0.3s;
-    animation: fadeInUp 0.8s ease-out both;
-  }
-  .fixed-btn:hover { transform: scale(1.1); border-color: var(--neon); }
-  
-  #settingsBtn { top: 20px; left: 20px; padding: 10px 14px; font-size: 18px; z-index: 100; }
-  #settingsBtn:hover { transform: scale(1.1) rotate(90deg); }
-
-  .settings-panel {
-    position: fixed; top: 76px; left: 20px;
-    width: 280px; max-height: calc(100vh - 96px); overflow-y: auto;
-    background: var(--card-bg); border: 1px solid var(--card-border);
-    border-radius: 12px; padding: 16px;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 14px 40px rgba(0,0,0,0.4);
-    z-index: 100; display: none; color: var(--text);
-  }
-  .settings-panel.open { display: block; animation: fadeInUp 0.25s ease-out; }
-  .settings-panel h3 {
-    margin: 0 0 8px; font-family: var(--font-title); font-size: 15px;
-    color: var(--neon); display: flex; justify-content: space-between; align-items: center;
-  }
-  .settings-panel h4 {
-    margin: 14px 0 6px; font-family: var(--font-title); font-size: 12px;
-    letter-spacing: 1px; text-transform: uppercase; color: var(--neon);
-  }
-  .settings-panel label {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 12px; margin: 5px 0; color: var(--text);
-  }
-  .settings-panel input[type="text"] {
-    width: 100%; padding: 7px 10px; margin: 2px 0 6px;
-    border-radius: 8px; border: 1px solid var(--card-border);
-    background: rgba(0,0,0,0.35); color: var(--text);
-    font-family: var(--font-body); font-size: 12px; box-sizing: border-box;
-  }
-  body.light .settings-panel input[type="text"] { background: rgba(255,255,255,0.7); }
-  .close-btn { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
-  .close-btn:hover { color: var(--neon); }
-  .hint { font-size: 10px; color: var(--muted); margin: 4px 0 2px; display: block; }
-  .settings-panel input[type="range"] { width: 100%; accent-color: var(--neon); }
-  .reset-btn {
-    width: 100%; margin-top: 14px; padding: 9px 0; border-radius: 8px;
-    border: 1px solid rgba(255,95,87,0.6); background: rgba(255,95,87,0.12);
-    color: #ff5f57; font-family: var(--font-body); font-size: 12px;
-    font-weight: 600; cursor: pointer;
-  }
-  .reset-btn:hover { box-shadow: 0 0 12px rgba(255,95,87,0.3); }
-  /* ----------------------------- */
-
-  footer {
-    margin-top: auto; padding: 40px 20px; text-align: center;
-    color: var(--muted); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1);
-  }
-  
-  @media (max-width: 768px) {
-    header { flex-direction: column; gap: 20px; }
-    h1 { font-size: 32px; }
+  .btn-secondary:hover { border-color: var(--neon); }
+  .status-bar {
+    margin-top: 24px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted);
+    text-align: center;
   }
 </style>
 </head>
 <body>
 
 <canvas id="matrix"></canvas>
-<canvas id="glitchTrail"></canvas>
 
-<header>
-  <a href="index.html" class="back-link">&lt; Back to Home</a>
-  <h1>Data Archive</h1>
-</header>
+<div class="admin-panel">
+  <h1>Admin Console</h1>
 
-<div class="sys-log-container">
-  [SYSTEM_INIT] [LOADING_KERNEL] [CONNECTING_TO_NODE_333]
-</div>
-
-<section class="grid">
-  <article class="card">
-    <h2>OSINT Module</h2>
-    <p>Open Source Intelligence toolkit. Collection of scripts for gathering public data from social networks, WHOIS, and DNS records. Designed for reconnaissance phases.</p>
-    <div class="meta">Status: Operational | Version: 2.1.0</div>
-  </article>
-  <article class="card">
-    <h2>Security Audit</h2>
-    <p>Automated vulnerability scanning logs. Contains reports from Nmap scans, Shodan exposure checks, and basic penetration testing results.</p>
-    <div class="meta">Status: Pending Review | Version: 1.8.3</div>
-  </article>
-  <article class="card">
-    <h2>Crypto Tracker</h2>
-    <p>Blockchain analytics dashboard. Real-time monitoring of transaction volumes, gas fees, and wallet activity for selected addresses.</p>
-    <div class="meta">Status: Syncing | Version: 3.0.1</div>
-  </article>
-  <article class="card">
-    <h2>Network Map</h2>
-    <p>Visual representation of internal network topology. Shows active hosts, open ports, and data flow between subnets.</p>
-    <div class="meta">Status: Updating | Version: 1.2.5</div>
-  </article>
-</section>
-
-<!-- ADMIN PANEL CONTENT (ENGLISH) -->
-<button id="settingsBtn" class="fixed-btn" title="Admin Settings">⚙️</button>
-
-<div id="settingsPanel" class="settings-panel">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <h3>Admin Panel</h3>
-    <button class="close-btn" id="closeSettings">&times;</button>
-  </div>
-  
-  <h4>System Configuration</h4>
-  <label>
-    API Endpoint
+  <div class="field-group">
+    <label>API Endpoint</label>
     <input type="text" value="https://api.pinch333.io/v2" placeholder="Enter URL">
-  </label>
-  <label>
-    Auth Token
-    <input type="text" value="x-pinch-333-admin-key" placeholder="Enter Token">
-  </label>
-  
-  <h4>Visual Settings</h4>
-  <label>
-    Matrix Density
-    <input type="range" min="1" max="10" value="5">
-    <span class="hint">Adjusts the speed and density of the background matrix.</span>
-  </label>
-  <label>
-    Glitch Intensity
-    <input type="range" min="0" max="100" value="15">
-    <span class="hint">Controls the frequency of visual glitches.</span>
-  </label>
+  </div>
 
-  <button class="reset-btn">Reset to Defaults</button>
+  <div class="field-group">
+    <label>Auth Token</label>
+    <input type="password" value="x-pinch-333-admin-key" placeholder="Enter Token">
+  </div>
+
+  <div class="field-group">
+    <label>Node ID</label>
+    <input type="text" value="NODE_333" placeholder="Enter Node ID">
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="location.href='index.html'">Cancel</button>
+    <button class="btn-primary" onclick="alert('Access Granted')">Connect</button>
+  </div>
+
+  <div class="status-bar">
+    System Status: <span style="color:var(--neon)">ONLINE</span> | Build v.alpha-0.9.4
+  </div>
 </div>
-<!-- END ADMIN PANEL -->
-
-<footer>
-  <p>&copy; 2026 pinch333. All rights reserved. <br>
-  System build: v.alpha-0.9.4 | Last update: Dec 16, 2026</p>
-</footer>
 
 <script>
-  // Matrix Animation
   const canvas = document.getElementById('matrix');
   const ctx = canvas.getContext('2d');
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+
   const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヂビピウゥクスツヌフムユュルグズブプエェケセテネヘメレヅベペオォコソトノホモヨョロヽヾゴゾドボポヴッン';
   const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const nums = '0123456789';
   const alphabet = katakana + latin + nums;
+
   const fontSize = 16;
   const columns = canvas.width / fontSize;
   const rainDrops = ;
-  for( let x = 0; x < columns; x++ ) {
+
+  for (let x = 0; x < columns; x++) {
     rainDrops[x] = 1;
   }
+
   const draw = () => {
     ctx.fillStyle = 'rgba(26, 26, 46, 0.05)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#0f0';
     ctx.font = fontSize + 'px monospace';
-    for(let i = 0; i < rainDrops.length; i++) {
+
+    for (let i = 0; i < rainDrops.length; i++) {
       const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-      ctx.fillText(text, i*fontSize, rainDrops[i]*fontSize);
-      if(rainDrops[i]*fontSize > canvas.height && Math.random() > 0.975){
+      ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+      if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
         rainDrops[i] = 0;
       }
       rainDrops[i]++;
     }
   };
+
   setInterval(draw, 30);
-
-  // Admin Panel Logic
-  const settingsBtn = document.getElementById('settingsBtn');
-  const settingsPanel = document.getElementById('settingsPanel');
-  const closeBtn = document.getElementById('closeSettings');
-
-  if(settingsBtn && settingsPanel) {
-    settingsBtn.addEventListener('click', () => {
-      settingsPanel.classList.add('open');
-    });
-  }
-  if(closeBtn && settingsPanel) {
-    closeBtn.addEventListener('click', () => {
-      settingsPanel.classList.remove('open');
-    });
-  }
 
   window.addEventListener('resize', () => {
     canvas.width = window.innerWidth;
