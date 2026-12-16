@@ -1,149 +1,259 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Страница 2 — pinch333</title>
+<title>pinch333 | Archive</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1a2e'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%230e7a3e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23072b18'/%3E%3Cpath d='M20,42C18,22,46,22,44,42C40,36,35,33,32,33C29,33,24,36,20,42Z' fill='%231a1a2e'/%3E%3Crect x='24' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3Crect x='35' y='32' width='6' height='4' rx='2' fill='%2300ff66'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    --text: #fff;
+    --muted: rgba(255,255,255,0.5);
+    --card-bg: rgba(2, 10, 6, 0.85);
+    --card-border: rgba(0, 255, 102, 0.45);
+    --neon: #00ff66;
+    --btn-bg: rgba(255,255,255,0.1);
+    --font-body: 'Fira Code', 'Courier New', monospace;
+    --font-title: 'Space Mono', 'Courier New', monospace;
+  }
+  body.light {
+    --bg: linear-gradient(135deg, #e0e7ff, #f0f4ff, #dfe9ff);
+    --text: #1a1a2e;
+    --muted: rgba(20,30,60,0.55);
+    --card-bg: rgba(255,255,255,0.85);
+    --card-border: rgba(14, 122, 62, 0.5);
+    --neon: #0e7a3e;
+    --btn-bg: rgba(255,255,255,0.6);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; cursor: default; }
   body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: 'Courier New', monospace;
-    background: linear-gradient(135deg, #1a1a2e, #16213e);
-    color: #fff;
-    padding: 40px 20px;
-    box-sizing: border-box;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-body); min-height: 100vh;
+    overflow-x: hidden; display: flex; flex-direction: column;
   }
-  h1 {
-    color: #00ff66;
-    text-shadow: 0 0 15px rgba(0,255,102,0.4);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    font-size: 26px;
-    text-align: center;
-    margin: 0 0 30px;
+  /* Matrix & Glitch */
+  #matrix { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.25; }
+  #glitchTrail { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  
+  /* Animations */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scroll { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes neon-glow {
+    0%, 100% { text-shadow: 0 0 5px var(--neon), 0 0 15px var(--neon); }
+    50% { text-shadow: 0 0 10px var(--neon), 0 0 30px var(--neon), 0 0 10px var(--neon); }
   }
-  .admin-btn {
-    display: block;
-    margin: 0 auto 40px;
-    padding: 14px 30px;
-    border: 1px solid rgba(0,255,102,0.5);
-    border-radius: 10px;
-    background: rgba(0,0,0,0.4);
-    color: #00ff66;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-  .admin-btn:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
-  .box {
-    display: none;
-    max-width: 400px;
-    margin: 0 auto;
-    text-align: center;
-    border: 1px solid rgba(0,255,102,0.5);
-    border-radius: 12px;
-    padding: 30px 25px;
-    background: rgba(0,0,0,0.5);
-  }
-  .box h2 {
-    color: #00ff66;
-    font-size: 18px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 0 0 15px;
-  }
-  .box p {
-    color: rgba(255,255,255,0.7);
-    font-size: 13px;
-    line-height: 1.6;
-    margin: 0 0 20px;
-  }
-  input {
+
+  /* Header */
+  header {
+    padding: 40px 20px; max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
     width: 100%;
-    padding: 12px;
-    margin-bottom: 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(0,255,102,0.5);
-    background: rgba(0,0,0,0.4);
-    color: #fff;
-    font-family: inherit;
-    font-size: 14px;
-    box-sizing: border-box;
   }
-  button {
-    padding: 12px 28px;
-    border-radius: 8px;
-    border: 1px solid rgba(0,255,102,0.5);
-    background: rgba(255,255,255,0.08);
-    color: #00ff66;
-    font-family: inherit;
-    font-size: 14px;
-    cursor: pointer;
+  .back-link {
+    text-decoration: none; color: var(--neon); font-family: var(--font-title);
+    font-size: 16px; letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid var(--neon); padding: 8px 16px; border-radius: 8px;
+    transition: 0.3s;
   }
-  button:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
-  #error { color: #ff5f57; font-size: 13px; min-height: 1.2em; margin-top: 10px; }
-  .back {
-    display: block;
-    text-align: center;
-    margin-top: 40px;
-    color: rgba(255,255,255,0.5);
-    font-size: 13px;
+  .back-link:hover { background: var(--neon); color: #000; }
+  h1 {
+    font-family: var(--font-title); font-size: 48px;
+    letter-spacing: 4px; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--neon), #fff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Data Stream (Running Lines) */
+  .stream-container {
+    padding: 60px 20px; max-width: 1200px; margin: 0 auto;
+    overflow: hidden; position: relative; width: 100%;
+  }
+  .stream-line {
+    display: flex; gap: 40px; justify-content: space-between;
+    font-size: 14px; color: var(--muted); text-transform: uppercase;
+    animation: scroll 20s linear infinite;
+    white-space: nowrap;
+  }
+  .stream-line span { flex-shrink: 0; }
+  .stream-line:nth-child(even) { animation-direction: reverse; animation-duration: 25s; }
+
+  /* Grid */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px; padding: 60px 20px; max-width: 1200px; margin: 0 auto;
+  }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 24px; backdrop-filter: blur(10px);
+    transition: 0.3s; position: relative; overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-10px); border-color: var(--neon);
+    box-shadow: 0 10px 30px rgba(0,255,102,0.2);
+  }
+  .card h2 {
+    font-family: var(--font-title); font-size: 20px;
+    color: var(--neon); margin-bottom: 12px; text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .card p { color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .card .meta {
+    font-size: 11px; color: var(--neon); text-transform: uppercase;
+    letter-spacing: 1px; border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 10px;
+  }
+
+  /* Stats Block */
+  .stats {
+    padding: 60px 20px; max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px;
+  }
+  .stat-item {
+    background: rgba(255,255,255,0.05); padding: 20px;
+    border-radius: 12px; border-left: 3px solid var(--neon);
+  }
+  .stat-val {
+    font-size: 32px; font-weight: 700; color: var(--text);
+    margin: 10px 0;
+  }
+  .stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+
+  /* Footer */
+  footer {
+    margin-top: auto; padding: 40px 20px; text-align: center;
+    color: var(--muted); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  /* Mobile */
+  @media (max-width: 768px) {
+    header { flex-direction: column; gap: 20px; }
+    h1 { font-size: 32px; }
   }
 </style>
 </head>
 <body>
 
-<h1>Страница 2</h1>
+<canvas id="matrix"></canvas>
+<canvas id="glitchTrail"></canvas>
 
-<button class="admin-btn" onclick="openLogin()">Админ-панель</button>
+<header>
+  <a href="index.html" class="back-link">&lt; Back to Home</a>
+  <h1>Data Archive</h1>
+</header>
 
-<div class="box" id="login">
-  <h2>Вход</h2>
-  <p>Доступ предоставляется исключительно владельцу ресурса либо уполномоченному им лицу. Для авторизации введите пароль.</p>
-  <input type="password" id="pwd" placeholder="Введите пароль">
-  <br>
-  <button onclick="check()">Войти</button>
-  <div id="error"></div>
-</div>
+<!-- Digital Stream -->
+<section class="stream-container">
+  <div class="stream-line">
+    <span>[SYSTEM_INIT] [LOADING_KERNEL] [CONNECTING_TO_NODE_333]</span>
+    <span>[ENCRYPTION_ACTIVE] [FIREWALL_SECURE] [DATA_INTEGRITY_OK]</span>
+  </div>
+  <div class="stream-line">
+    <span>[ANALYSIS_COMPLETE] [THREAT_LEVEL_GREEN] [LOG_FILE_SAVED]</span>
+    <span>[SYNC_SUCCESS] [CACHE_UPDATED] [SESSION_ACTIVE]</span>
+  </div>
+</section>
 
-<div class="box" id="panel">
-  <h2>Панель управления</h2>
-  <p>Доступ разрешён. Здесь скоро появятся настройки сайта.</p>
-  <button onclick="exit()">Выйти</button>
-</div>
+<!-- Content Grid -->
+<section class="grid">
+  <article class="card">
+    <h2>OSINT Module</h2>
+    <p>Open Source Intelligence toolkit. Collection of scripts for gathering public data from social networks, WHOIS, and DNS records. Designed for reconnaissance phases.</p>
+    <div class="meta">Status: Operational | Version: 2.1.0</div>
+  </article>
+  <article class="card">
+    <h2>Security Audit</h2>
+    <p>Automated vulnerability scanning logs. Contains reports from Nmap scans, Shodan exposure checks, and basic penetration testing results.</p>
+    <div class="meta">Status: Pending Review | Version: 1.8.3</div>
+  </article>
+  <article class="card">
+    <h2>Crypto Tracker</h2>
+    <p>Blockchain analytics dashboard. Real-time monitoring of transaction volumes, gas fees, and wallet activity for selected addresses.</p>
+    <div class="meta">Status: Syncing | Version: 3.0.1</div>
+  </article>
+  <article class="card">
+    <h2>Network Map</h2>
+    <p>Visual representation of internal network topology. Shows active hosts, open ports, and data flow between subnets.</p>
+    <div class="meta">Status: Updating | Version: 1.2.5</div>
+  </article>
+</section>
 
-<a class="back" href="index.html">&lt; вернуться на главную</a>
+<!-- Stats -->
+<section class="stats">
+  <div class="stat-item">
+    <div class="stat-label">Total Records</div>
+    <div class="stat-val" id="recCount">1,248</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Active Sessions</div>
+    <div class="stat-val" id="sessCount">42</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Data Volume</div>
+    <div class="stat-val">2.4 TB</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Integrity Check</div>
+    <div class="stat-val" style="color: var(--neon);">PASSED</div>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 pinch333. All rights reserved. <br>
+  System build: v.alpha-0.9.4 | Last update: Dec 16, 2026</p>
+</footer>
 
 <script>
-  var PASSWORD = 'C25ds20gf13';
-
-  function openLogin() {
-    document.getElementById('login').style.display = 'block';
-    document.getElementById('pwd').focus();
+  // Matrix Animation
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヂビピウゥクスツヌフムユュルグズブプエェケセテネヘメレヅベペオォコソトノホモヨョロヽヾゴゾドボポヴッン';
+  const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const nums = '0123456789';
+  const alphabet = katakana + latin + nums;
+  const fontSize = 16;
+  const columns = canvas.width / fontSize;
+  const rainDrops = ;
+  for( let x = 0; x < columns; x++ ) {
+    rainDrops[x] = 1;
   }
-
-  function check() {
-    if (document.getElementById('pwd').value === PASSWORD) {
-      document.getElementById('login').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-    } else {
-      document.getElementById('error').textContent = 'Неверный пароль!';
-      document.getElementById('pwd').value = '';
+  const draw = () => {
+    ctx.fillStyle = 'rgba(26, 26, 46, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0f0';
+    ctx.font = fontSize + 'px monospace';
+    for(let i = 0; i < rainDrops.length; i++) {
+      const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+      ctx.fillText(text, i*fontSize, rainDrops[i]*fontSize);
+      if(rainDrops[i]*fontSize > canvas.height && Math.random() > 0.975){
+        rainDrops[i] = 0;
+      }
+      rainDrops[i]++;
     }
-  }
+  };
+  setInterval(draw, 30);
 
-  function exit() {
-    document.getElementById('panel').style.display = 'none';
-    document.getElementById('pwd').value = '';
-    document.getElementById('error').textContent = '';
-  }
+  // Dynamic Stats
+  const recEl = document.getElementById('recCount');
+  const sessEl = document.getElementById('sessCount');
+  setInterval(() => {
+    const r = Math.floor(Math.random() * 50) + 1;
+    const s = Math.floor(Math.random() * 10) + 1;
+    recEl.innerText = parseInt(recEl.innerText.replace(/,/g, '')) + r;
+    sessEl.innerText = parseInt(sessEl.innerText) + s;
+  }, 2000);
 
-  document.getElementById('pwd').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') check();
+  // Resize
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
   });
 </script>
 </body>
