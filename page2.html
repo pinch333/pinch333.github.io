@@ -1,150 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Page 2 — pinch333</title>
 <style>
+  * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    margin: 0;
-    min-height: 100vh;
-    font-family: 'Courier New', monospace;
-    background: linear-gradient(135deg, #1a1a2e, #16213e);
-    color: #fff;
-    padding: 40px 20px;
-    box-sizing: border-box;
+    background:#0d1117;
+    color:#00ff66;
+    font-family:'Courier New',monospace;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top:60px;
+    overflow-x:hidden;
   }
   h1 {
-    color: #00ff66;
-    text-shadow: 0 0 15px rgba(0,255,102,0.4);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    font-size: 26px;
-    text-align: center;
-    margin: 0 0 30px;
+    font-size:34px;
+    letter-spacing:8px;
+    text-transform:uppercase;
+    color:#00ff66;
+    text-shadow:0 0 12px rgba(0,255,102,.6);
+    margin-bottom:40px;
   }
+  /* ===== БЕГУЩИЕ СТРОКИ ===== */
+  .ticker-wrap {
+    width:100%;
+    overflow:hidden;
+    border-top:1px solid #1f4d2e;
+    border-bottom:1px solid #1f4d2e;
+    background:#0a0f14;
+    padding:10px 0;
+    margin-bottom:40px;
+  }
+  .ticker {
+    display:inline-block;
+    white-space:nowrap;
+    font-size:15px;
+    color:#00ff66;
+    letter-spacing:2px;
+  }
+  .ticker span { margin:0 30px; }
+  .ticker .dim { color:#3d7a55; }
+  /* анимация: строка едет влево */
+  .ticker.left {
+    animation: scroll-left 30s linear infinite;
+  }
+  /* и вторая — вправо */
+  .ticker.right {
+    animation: scroll-right 30s linear infinite;
+    color:#3d7a55;
+  }
+  @keyframes scroll-left {
+    from { transform:translateX(0); }
+    to   { transform:translateX(-50%); }
+  }
+  @keyframes scroll-right {
+    from { transform:translateX(-50%); }
+    to   { transform:translateX(0); }
+  }
+  /* ===== КНОПКА ===== */
   .admin-btn {
-    display: block;
-    margin: 0 auto 40px;
-    padding: 14px 30px;
-    border: 1px solid rgba(0,255,102,0.5);
-    border-radius: 10px;
-    background: rgba(0,0,0,0.4);
-    color: #00ff66;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    cursor: pointer;
+    display:inline-block;
+    padding:16px 40px;
+    border:1px solid #00ff66;
+    border-radius:10px;
+    background:transparent;
+    color:#00ff66;
+    font-family:'Courier New',monospace;
+    font-size:16px;
+    letter-spacing:3px;
+    text-decoration:none;
+    transition:background .2s, box-shadow .2s;
   }
-  .admin-btn:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
-  .box {
-    display: none;
-    max-width: 400px;
-    margin: 0 auto;
-    text-align: center;
-    border: 1px solid rgba(0,255,102,0.5);
-    border-radius: 12px;
-    padding: 30px 25px;
-    background: rgba(0,0,0,0.5);
+  .admin-btn:hover {
+    background:rgba(0,255,102,.1);
+    box-shadow:0 0 15px rgba(0,255,102,.4);
   }
-  .box h2 {
-    color: #00ff66;
-    font-size: 18px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 0 0 15px;
-  }
-  .box p {
-    color: rgba(255,255,255,0.7);
-    font-size: 13px;
-    line-height: 1.6;
-    margin: 0 0 20px;
-  }
-  input {
-    width: 100%;
-    padding: 12px;
-    margin-bottom: 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(0,255,102,0.5);
-    background: rgba(0,0,0,0.4);
-    color: #fff;
-    font-family: inherit;
-    font-size: 14px;
-    box-sizing: border-box;
-  }
-  button {
-    padding: 12px 28px;
-    border-radius: 8px;
-    border: 1px solid rgba(0,255,102,0.5);
-    background: rgba(255,255,255,0.08);
-    color: #00ff66;
-    font-family: inherit;
-    font-size: 14px;
-    cursor: pointer;
-  }
-  button:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
-  #error { color: #ff5f57; font-size: 13px; min-height: 1.2em; margin-top: 10px; }
   .back {
-    display: block;
-    text-align: center;
-    margin-top: 40px;
-    color: rgba(255,255,255,0.5);
-    font-size: 13px;
+    margin-top:60px;
+    color:#3d7a55;
+    font-size:13px;
+    text-decoration:underline;
   }
 </style>
 </head>
 <body>
 
-<h1>Page 2</h1>
+  <h1>Page 2</h1>
 
-<button class="admin-btn" onclick="openLogin()">Admin Panel</button>
+  <!-- Бегущая строка 1: едет влево -->
+  <div class="ticker-wrap">
+    <div class="ticker left">
+      <span>CYBERSECURITY</span><span class="dim">//</span>
+      <span>OSINT</span><span class="dim">//</span>
+      <span>CRYPTO</span><span class="dim">//</span>
+      <span>PHISHING</span><span class="dim">//</span>
+      <span>PASSWORDS</span><span class="dim">//</span>
+      <span>CYBERSECURITY</span><span class="dim">//</span>
+      <span>OSINT</span><span class="dim">//</span>
+      <span>CRYPTO</span><span class="dim">//</span>
+      <span>PHISHING</span><span class="dim">//</span>
+      <span>PASSWORDS</span><span class="dim">//</span>
+    </div>
+  </div>
 
-<div class="box" id="login">
-  <h2>Login</h2>
-  <p>Access is granted exclusively to the owner of this resource or to a person authorized by them. Enter your password to log in.</p>
-  <input type="password" id="pwd" placeholder="Enter password">
-  <br>
-  <button onclick="check()">Log In</button>
-  <div id="error"></div>
-</div>
+  <!-- Бегущая строка 2: едет вправо -->
+  <div class="ticker-wrap">
+    <div class="ticker right">
+      <span>SECURESCAN</span><span class="dim">//</span>
+      <span>STAY SAFE</span><span class="dim">//</span>
+      <span>STAY ANONYMOUS</span><span class="dim">//</span>
+      <span>TRUST NOTHING</span><span class="dim">//</span>
+      <span>SECURESCAN</span><span class="dim">//</span>
+      <span>STAY SAFE</span><span class="dim">//</span>
+      <span>STAY ANONYMOUS</span><span class="dim">//</span>
+      <span>TRUST NOTHING</span><span class="dim">//</span>
+    </div>
+  </div>
 
-<div class="box" id="panel">
-  <h2>Control Panel</h2>
-  <p>Access granted. Site settings will appear here soon.</p>
-  <button onclick="exit()">Log Out</button>
-</div>
+  <a class="admin-btn" href="#">ADMIN PANEL</a>
+  <a class="back" href="index.html">&lt; back to main page</a>
 
-<a class="back" href="index.html">&lt; back to main page</a>
-
-<script>
-  var PASSWORD = 'C25ds20gf13';
-
-  function openLogin() {
-    document.getElementById('login').style.display = 'block';
-    document.getElementById('pwd').focus();
-  }
-
-  function check() {
-    if (document.getElementById('pwd').value === PASSWORD) {
-      document.getElementById('login').style.display = 'none';
-      document.getElementById('panel').style.display = 'block';
-    } else {
-      document.getElementById('error').textContent = 'Wrong password!';
-      document.getElementById('pwd').value = '';
-    }
-  }
-
-  function exit() {
-    document.getElementById('panel').style.display = 'none';
-    document.getElementById('pwd').value = '';
-    document.getElementById('error').textContent = '';
-  }
-
-  document.getElementById('pwd').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') check();
-  });
-</script>
 </body>
 </html>
