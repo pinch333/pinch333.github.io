@@ -1,231 +1,149 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Страница 2 — pinch333</title>
+<title>Page 2 — pinch333</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    background:#000;
-    color:#00ff66;
-    font-family:'Courier New',monospace;
-    min-height:100vh;
-    position:relative;
-    overflow-x:hidden;
-    padding:40px 20px;
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
+    padding: 40px 20px;
+    box-sizing: border-box;
   }
-  /* Матричный дождь — как фон главной */
-  #matrix {
-    position:fixed;
-    top:0; left:0;
-    width:100%; height:100%;
-    z-index:0;
-    opacity:.35;
-  }
-  .wrap { position:relative; z-index:1; max-width:800px; margin:0 auto; }
-
   h1 {
-    font-size:30px;
-    letter-spacing:6px;
-    text-transform:uppercase;
-    text-shadow:0 0 12px rgba(0,255,102,.6);
-    margin-bottom:8px;
+    color: #00ff66;
+    text-shadow: 0 0 15px rgba(0,255,102,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 26px;
+    text-align: center;
+    margin: 0 0 30px;
   }
-  .clock {
-    color:#00ff66; opacity:.8; font-size:14px;
-    letter-spacing:2px; margin-bottom:30px;
+  .admin-btn {
+    display: block;
+    margin: 0 auto 40px;
+    padding: 14px 30px;
+    border: 1px solid rgba(0,255,102,0.5);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.4);
+    color: #00ff66;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
   }
-
-  /* Командные карточки — как на главной */
-  .cmd {
-    background:rgba(0,20,0,.75);
-    border:1px solid #0f3d1f;
-    border-radius:8px;
-    padding:16px 18px;
-    margin-bottom:16px;
-    cursor:pointer;
-    transition:border-color .2s, box-shadow .2s;
+  .admin-btn:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
+  .box {
+    display: none;
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center;
+    border: 1px solid rgba(0,255,102,0.5);
+    border-radius: 12px;
+    padding: 30px 25px;
+    background: rgba(0,0,0,0.5);
   }
-  .cmd:hover {
-    border-color:#00ff66;
-    box-shadow:0 0 12px rgba(0,255,102,.35);
+  .box h2 {
+    color: #00ff66;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 15px;
   }
-  .cmd .line { font-size:14px; margin-bottom:6px; white-space:pre-wrap; }
-  .cmd .prompt { opacity:.7; }
-  .cmd .desc { color:#a9d9b5; font-size:13px; line-height:1.6; }
-  .cursor {
-    display:inline-block; width:8px; height:14px;
-    background:#00ff66; vertical-align:middle;
-    animation:blink 1s steps(1) infinite;
+  .box p {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 20px;
   }
-  @keyframes blink { 50% { opacity:0; } }
-
-  /* Рабочая командная строка */
-  .term {
-    background:rgba(0,0,0,.85);
-    border:1px solid #0f3d1f;
-    border-radius:8px;
-    padding:14px;
-    margin:28px 0;
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,255,102,0.5);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
   }
-  .term .out {
-    font-size:13px; line-height:1.7; color:#a9d9b5;
-    min-height:20px; margin-bottom:8px;
-    white-space:pre-wrap;
+  button {
+    padding: 12px 28px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,255,102,0.5);
+    background: rgba(255,255,255,0.08);
+    color: #00ff66;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
   }
-  .term .out .sys { color:#00ff66; }
-  .term .row { display:flex; gap:8px; align-items:center; }
-  .term .row .p { color:#00ff66; }
-  .term input {
-    flex:1;
-    background:transparent;
-    border:none;
-    outline:none;
-    color:#00ff66;
-    font-family:'Courier New',monospace;
-    font-size:14px;
-    caret-color:#00ff66;
+  button:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
+  #error { color: #ff5f57; font-size: 13px; min-height: 1.2em; margin-top: 10px; }
+  .back {
+    display: block;
+    text-align: center;
+    margin-top: 40px;
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
   }
-
-  a.admin, a.back {
-    display:inline-block;
-    color:#00ff66;
-    text-decoration:none;
-    font-size:14px;
-    letter-spacing:1px;
-  }
-  a.admin {
-    border:1px solid #00ff66;
-    padding:12px 28px;
-    border-radius:8px;
-    margin-right:16px;
-    transition:background .2s, box-shadow .2s;
-  }
-  a.admin:hover { background:rgba(0,255,102,.12); box-shadow:0 0 12px rgba(0,255,102,.4); }
-  a.back { opacity:.7; text-decoration:underline; }
-  a.back:hover { opacity:1; }
 </style>
 </head>
 <body>
-  <canvas id="matrix"></canvas>
 
-  <div class="wrap">
-    <h1>Page 2</h1>
-    <div class="clock" id="clock">--:--:-- --.--.----</div>
+<h1>Page 2</h1>
 
-    <!-- Карточки-команды, как на главной -->
-    <div class="cmd" onclick="runModule('admin.sh','Opening admin panel...')">
-      <div class="line"><span class="prompt">&gt; run --module</span> admin.sh <span class="cursor"></span></div>
-      <div class="desc">Admin panel — вход для владельца ресурса.</div>
-    </div>
+<button class="admin-btn" onclick="openLogin()">Admin Panel</button>
 
-    <div class="cmd" onclick="runModule('stats.sh','Visitors: connected. Statistics module is being prepared.')">
-      <div class="line"><span class="prompt">&gt; run --module</span> stats.sh <span class="cursor"></span></div>
-      <div class="desc">Счётчик посетителей и статистика сайта.</div>
-    </div>
+<div class="box" id="login">
+  <h2>Login</h2>
+  <p>Access is granted exclusively to the owner of this resource or to a person authorized by them. Enter your password to log in.</p>
+  <input type="password" id="pwd" placeholder="Enter password">
+  <br>
+  <button onclick="check()">Log In</button>
+  <div id="error"></div>
+</div>
 
-    <div class="cmd" onclick="runModule('settings.sh','Interface settings: same as on the main page.')">
-      <div class="line"><span class="prompt">&gt; run --module</span> settings.sh <span class="cursor"></span></div>
-      <div class="desc">Настройки интерфейса страницы.</div>
-    </div>
+<div class="box" id="panel">
+  <h2>Control Panel</h2>
+  <p>Access granted. Site settings will appear here soon.</p>
+  <button onclick="exit()">Log Out</button>
+</div>
 
-    <!-- Рабочая командная строка -->
-    <div class="term">
-      <div class="out" id="out"></div>
-      <div class="row">
-        <span class="p">&gt;_</span>
-        <input id="cmd" autocomplete="off" spellcheck="false" placeholder="type 'help' ...">
-      </div>
-    </div>
-
-    <a class="admin" href="admin.html">ADMIN PANEL</a>
-    <a class="back" href="index.html">&lt; вернуться на главную</a>
-  </div>
+<a class="back" href="index.html">&lt; back to main page</a>
 
 <script>
-  /* ===== МАТРИЧНЫЙ ДОЖДЬ ===== */
-  const canvas = document.getElementById('matrix');
-  const ctx = canvas.getContext('2d');
-  let cols, drops, fontSize = 16;
-  const chars = 'アカサタナハマヤラワ0123456789ABCDEF';
-  function resize() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
-    cols = Math.floor(canvas.width / fontSize);
-    drops = Array(cols).fill(0);
-  }
-  resize();
-  addEventListener('resize', resize);
-  setInterval(() => {
-    ctx.fillStyle = 'rgba(0,0,0,.06)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#00ff66';
-    ctx.font = fontSize + 'px monospace';
-    drops.forEach((y, i) => {
-      const ch = chars[Math.floor(Math.random() * chars.length)];
-      ctx.fillText(ch, i * fontSize, y * fontSize);
-      if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-      drops[i]++;
-    });
-  }, 50);
+  var PASSWORD = 'C25ds20gf13';
 
-  /* ===== ЧАСЫ ===== */
-  function tick() {
-    const d = new Date();
-    const p = n => String(n).padStart(2, '0');
-    document.getElementById('clock').textContent =
-      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) +
-      ' ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear();
-  }
-  tick();
-  setInterval(tick, 1000);
-
-  /* ===== КОМАНДНАЯ СТРОКА ===== */
-  const out = document.getElementById('out');
-  const input = document.getElementById('cmd');
-  function print(text, cls) {
-    const div = document.createElement('div');
-    if (cls) div.className = cls;
-    div.textContent = text;
-    out.appendChild(div);
-  }
-  print('SecureScan page2 terminal. Type "help" for commands.', 'sys');
-
-  function runModule(name, desc) {
-    print('> run --module ' + name, 'sys');
-    print('  ' + desc);
+  function openLogin() {
+    document.getElementById('login').style.display = 'block';
+    document.getElementById('pwd').focus();
   }
 
-  const commands = {
-    help() {
-      print('Commands: help, admin, home, date, clear');
-    },
-    admin() {
-      print('> opening admin panel...', 'sys');
-      setTimeout(() => location.href = 'admin.html', 600);
-    },
-    home() {
-      print('> redirecting to main page...', 'sys');
-      setTimeout(() => location.href = 'index.html', 600);
-    },
-    date() {
-      print(new Date().toLocaleString('ru-RU'));
-    },
-    clear() {
-      out.innerHTML = '';
-      print('SecureScan page2 terminal. Type "help" for commands.', 'sys');
+  function check() {
+    if (document.getElementById('pwd').value === PASSWORD) {
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('panel').style.display = 'block';
+    } else {
+      document.getElementById('error').textContent = 'Wrong password!';
+      document.getElementById('pwd').value = '';
     }
-  };
+  }
 
-  input.addEventListener('keydown', e => {
-    if (e.key !== 'Enter') return;
-    const value = input.value.trim().toLowerCase();
-    input.value = '';
-    if (!value) return;
-    print('>_ ' + value);
-    if (commands[value]) commands[value]();
-    else print('Unknown command: ' + value + '. Type "help".');
+  function exit() {
+    document.getElementById('panel').style.display = 'none';
+    document.getElementById('pwd').value = '';
+    document.getElementById('error').textContent = '';
+  }
+
+  document.getElementById('pwd').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') check();
   });
 </script>
 </body>
