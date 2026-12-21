@@ -14,6 +14,18 @@
     padding: 40px 20px;
     box-sizing: border-box;
   }
+  /* ===== МАТРИЧНЫЙ ДОЖДЬ ===== */
+  #matrix {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: .30;          /* прозрачность дождя: меньше — тусклее */
+    pointer-events: none;  /* клики проходят сквозь него */
+  }
+  /* весь контент — поверх дождя */
+  h1, .admin-btn, .box, .back { position: relative; z-index: 1; }
+
   h1 {
     color: #00ff66;
     text-shadow: 0 0 15px rgba(0,255,102,0.4);
@@ -97,6 +109,8 @@
 </head>
 <body>
 
+<canvas id="matrix"></canvas>
+
 <h1>Page 2</h1>
 
 <button class="admin-btn" onclick="openLogin()">Admin Panel</button>
@@ -119,6 +133,37 @@
 <a class="back" href="index.html">&lt; back to main page</a>
 
 <script>
+  /* ===== МАТРИЧНЫЙ ДОЖДЬ ===== */
+  var canvas = document.getElementById('matrix');
+  var ctx = canvas.getContext('2d');
+  var fontSize = 16;
+  var cols, drops;
+  var chars = 'アカサタナハマヤラワ0123456789ABCDEF';
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cols = Math.floor(canvas.width / fontSize);
+    drops = [];
+    for (var i = 0; i < cols; i++) drops.push(Math.random() * -50);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  setInterval(function () {
+    ctx.fillStyle = 'rgba(10, 16, 30, 0.08)';  /* плавное затухание следов */
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff66';
+    ctx.font = fontSize + 'px monospace';
+    for (var i = 0; i < drops.length; i++) {
+      var ch = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 50);
+
+  /* ===== АДМИН-ПАНЕЛЬ ===== */
   var PASSWORD = 'C25ds20gf13';
 
   function openLogin() {
