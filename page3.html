@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Info — pinch333</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #fff;
+    padding: 40px 20px;
+    box-sizing: border-box;
+  }
+  #matrix { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; opacity:.30; pointer-events:none; }
+  .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+  h1 {
+    color: #00ff66;
+    text-shadow: 0 0 15px rgba(0,255,102,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 26px;
+    text-align: center;
+    margin: 0 0 30px;
+  }
+  .info {
+    border: 1px solid rgba(0,255,102,0.5);
+    border-radius: 12px;
+    background: rgba(0,0,0,0.5);
+    padding: 30px 25px;
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 200px;
+  }
+  .info .placeholder { color: rgba(255,255,255,0.4); font-style: italic; }
+  .user-line { color: #00ff66; font-size: 13px; margin-bottom: 20px; letter-spacing: 1px; }
+  a.back { display:block; text-align:center; margin-top:40px; color: rgba(255,255,255,0.5); font-size: 13px; }
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+
+<div class="wrap">
+  <h1>Info</h1>
+
+  <div class="user-line" id="userLine"></div>
+
+  <div class="info">
+    <span class="placeholder">// здесь будет обобщённая информация — этот текст ты напишешь сам</span>
+  </div>
+
+  <a class="back" href="page2.html">&lt; back to page 2</a>
+</div>
+
+<script>
+  var canvas = document.getElementById('matrix');
+  var ctx = canvas.getContext('2d');
+  var fontSize = 16, cols, drops;
+  var chars = 'アカサタナハマヤラワ0123456789ABCDEF';
+  function resize() {
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    cols = Math.floor(canvas.width / fontSize);
+    drops = [];
+    for (var i = 0; i < cols; i++) drops.push(Math.random() * -50);
+  }
+  resize(); addEventListener('resize', resize);
+  setInterval(function () {
+    ctx.fillStyle = 'rgba(10, 16, 30, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff66';
+    ctx.font = fontSize + 'px monospace';
+    for (var i = 0; i < drops.length; i++) {
+      var ch = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 50);
+
+  var profile = null;
+  try { profile = JSON.parse(localStorage.getItem('userProfile')) || null; } catch (e) {}
+
+  if (!profile) {
+    location.href = 'page2.html';
+  } else {
+    document.getElementById('userLine').textContent = '> welcome, ' + profile.email;
+  }
+</script>
+</body>
+</html>
