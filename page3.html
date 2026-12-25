@@ -14,8 +14,16 @@
     padding: 40px 20px;
     box-sizing: border-box;
   }
-  #matrix { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; opacity:.30; pointer-events:none; }
+  #matrix {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: .30;
+    pointer-events: none;
+  }
   .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+
   h1 {
     color: #00ff66;
     text-shadow: 0 0 15px rgba(0,255,102,0.4);
@@ -25,6 +33,8 @@
     text-align: center;
     margin: 0 0 30px;
   }
+  .user-line { color: #00ff66; font-size: 13px; margin-bottom: 20px; letter-spacing: 1px; }
+
   .info {
     border: 1px solid rgba(0,255,102,0.5);
     border-radius: 12px;
@@ -33,11 +43,60 @@
     color: rgba(255,255,255,0.8);
     font-size: 14px;
     line-height: 1.8;
-    min-height: 200px;
   }
-  .info .placeholder { color: rgba(255,255,255,0.4); font-style: italic; }
-  .user-line { color: #00ff66; font-size: 13px; margin-bottom: 20px; letter-spacing: 1px; }
-  a.back { display:block; text-align:center; margin-top:40px; color: rgba(255,255,255,0.5); font-size: 13px; }
+
+  .reg-h {
+    color: #00ff66;
+    font-size: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 0 0 8px;
+  }
+  .reg-note {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+  .tool {
+    border: 1px solid rgba(0,255,102,0.35);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.45);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .tool:hover { border-color: rgba(0,255,102,0.8); }
+  .tool .t {
+    color: #00ff66;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .tool .d {
+    color: rgba(255,255,255,0.65);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 6px 0 8px;
+  }
+  .tool a { color: #00ff66; font-size: 12px; text-decoration: none; }
+  .tool a:hover { text-decoration: underline; }
+
+  .my-info {
+    border: 1px dashed rgba(0,255,102,0.4);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 24px;
+    color: rgba(255,255,255,0.4);
+    font-style: italic;
+    font-size: 13px;
+  }
+
+  a.back {
+    display: block;
+    text-align: center;
+    margin-top: 40px;
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
@@ -49,24 +108,63 @@
   <div class="user-line" id="userLine"></div>
 
   <div class="info">
-    <span class="placeholder">// здесь будет обобщённая информация — этот текст ты напишешь сам</span>
+    <h2 class="reg-h">OSINT Modules Registry</h2>
+    <p class="reg-note">
+      Реестр аналитических модулей открытой разведки. Все дистрибутивы распространяются
+      по свободным лицензиям и загружаются исключительно с официальных источников разработчиков.
+      Использование допускается только в учебных и исследовательских целях и в рамках
+      действующего законодательства.
+    </p>
+
+    <div class="tool">
+      <div class="t">SPIDERFOOT</div>
+      <div class="d">Автоматизированный сбор данных из 200+ открытых источников. Веб-интерфейс, построение карты связей.</div>
+      <a href="https://github.com/smicallef/spiderfoot" target="_blank">&gt; официальный репозиторий</a>
+    </div>
+
+    <div class="tool">
+      <div class="t">THEHARVESTER</div>
+      <div class="d">Сбор почтовых адресов, доменов и хостов из публичных источников по заданному домену.</div>
+      <a href="https://github.com/laramies/theHarvester" target="_blank">&gt; официальный репозиторий</a>
+    </div>
+
+    <div class="tool">
+      <div class="t">EXIFTOOL</div>
+      <div class="d">Чтение метаданных файлов: GPS-координаты фотографий, дата съёмки, устройство. Классика анализа изображений.</div>
+      <a href="https://exiftool.org" target="_blank">&gt; официальный сайт</a>
+    </div>
+
+    <div class="tool">
+      <div class="t">MALTEGO</div>
+      <div class="d">Визуализация связей между людьми, доменами и организациями в виде графа. Есть бесплатная редакция Community.</div>
+      <a href="https://www.maltego.com" target="_blank">&gt; официальный сайт</a>
+    </div>
+
+    <div class="my-info">
+      // здесь будет обобщённая информация — этот текст ты пишешь сам
+    </div>
   </div>
 
   <a class="back" href="page2.html">&lt; back to page 2</a>
 </div>
 
 <script>
+  /* ===== МАТРИЧНЫЙ ДОЖДЬ ===== */
   var canvas = document.getElementById('matrix');
   var ctx = canvas.getContext('2d');
   var fontSize = 16, cols, drops;
-  var chars = 'アカサタナハマヤラワ0123456789ABCDEF';
+  var chars = '01ABCDEF#$%&';
+
   function resize() {
-    canvas.width = innerWidth; canvas.height = innerHeight;
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
     cols = Math.floor(canvas.width / fontSize);
     drops = [];
     for (var i = 0; i < cols; i++) drops.push(Math.random() * -50);
   }
-  resize(); addEventListener('resize', resize);
+  resize();
+  addEventListener('resize', resize);
+
   setInterval(function () {
     ctx.fillStyle = 'rgba(10, 16, 30, 0.08)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -80,6 +178,7 @@
     }
   }, 50);
 
+  /* ===== ПРОВЕРКА РЕГИСТРАЦИИ ===== */
   var profile = null;
   try { profile = JSON.parse(localStorage.getItem('userProfile')) || null; } catch (e) {}
 
