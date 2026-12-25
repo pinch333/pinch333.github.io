@@ -14,17 +14,15 @@
     padding: 40px 20px;
     box-sizing: border-box;
   }
-  /* ===== МАТРИЧНЫЙ ДОЖДЬ ===== */
   #matrix {
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 0;
-    opacity: .30;          /* прозрачность дождя: меньше — тусклее */
-    pointer-events: none;  /* клики проходят сквозь него */
+    opacity: .30;
+    pointer-events: none;
   }
-  /* весь контент — поверх дождя */
-  h1, .admin-btn, .box, .back { position: relative; z-index: 1; }
+  h1, .admin-btn, .box, .back, .reg-btn, .reg-overlay { position: relative; z-index: 1; }
 
   h1 {
     color: #00ff66;
@@ -51,6 +49,105 @@
     cursor: pointer;
   }
   .admin-btn:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
+
+  /* ===== КНОПКА РЕГИСТРАЦИИ — ЛЕВЫЙ ВЕРХНИЙ УГОЛ ===== */
+  .reg-btn {
+    position: fixed;
+    top: 20px; left: 20px;
+    padding: 12px 22px;
+    border: 1px solid rgba(0,255,102,0.5);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.4);
+    color: #00ff66;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    z-index: 10;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .reg-btn:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
+
+  /* ===== ОКНО РЕГИСТРАЦИИ ===== */
+  .reg-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+  }
+  .reg-overlay.open { display: flex; }
+  .reg-box {
+    width: min(360px, 90vw);
+    border: 1px solid rgba(0,255,102,0.5);
+    border-radius: 12px;
+    background: rgba(0,10,0,0.85);
+    padding: 26px 24px;
+    box-sizing: border-box;
+  }
+  .reg-box h2 {
+    color: #00ff66;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .reg-box .note {
+    color: rgba(255,255,255,0.55);
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0 0 14px;
+  }
+  .reg-box input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,255,102,0.5);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+  }
+  .reg-box input:focus { border-color: #00ff66; box-shadow: 0 0 8px rgba(0,255,102,0.3); }
+  #regError { color: #ff5f57; font-size: 13px; min-height: 1.2em; margin-bottom: 8px; }
+  .reg-submit {
+    width: 100%;
+    padding: 12px 0;
+    border-radius: 8px;
+    border: 1px solid #00ff66;
+    background: rgba(0,255,102,0.08);
+    color: #00ff66;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .reg-submit:hover { box-shadow: 0 0 15px rgba(0,255,102,0.3); }
+  .reg-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-size: 18px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .reg-close:hover { color: #00ff66; }
+
   .box {
     display: none;
     max-width: 400px;
@@ -74,7 +171,7 @@
     line-height: 1.6;
     margin: 0 0 20px;
   }
-  input {
+  input.pwd {
     width: 100%;
     padding: 12px;
     margin-bottom: 12px;
@@ -111,6 +208,9 @@
 
 <canvas id="matrix"></canvas>
 
+<!-- Кнопка регистрации — левый верхний угол -->
+<button class="reg-btn" id="regBtn">Sign in</button>
+
 <h1>Page 2</h1>
 
 <button class="admin-btn" onclick="openLogin()">Admin Panel</button>
@@ -118,7 +218,7 @@
 <div class="box" id="login">
   <h2>Login</h2>
   <p>Access is granted exclusively to the owner of this resource or to a person authorized by them. Enter your password to log in.</p>
-  <input type="password" id="pwd" placeholder="Enter password">
+  <input type="password" id="pwd" class="pwd" placeholder="Enter password">
   <br>
   <button onclick="check()">Log In</button>
   <div id="error"></div>
@@ -128,6 +228,18 @@
   <h2>Control Panel</h2>
   <p>Access granted. Site settings will appear here soon.</p>
   <button onclick="exit()">Log Out</button>
+</div>
+
+<!-- Окно регистрации -->
+<div class="reg-overlay" id="regOverlay">
+  <div class="reg-box">
+    <h2>Registration <button class="reg-close" id="regClose">✕</button></h2>
+    <p class="note">Демо-регистрация: данные сохраняются только в вашем браузере и никуда не отправляются. После входа вы попадёте на страницу с информацией.</p>
+    <input type="email" id="regEmail" placeholder="email" autocomplete="off">
+    <input type="tel" id="regPhone" placeholder="+7 900 000-00-00" autocomplete="off">
+    <div id="regError"></div>
+    <button class="reg-submit" id="regSubmit">Enter</button>
+  </div>
 </div>
 
 <a class="back" href="index.html">&lt; back to main page</a>
@@ -151,7 +263,7 @@
   window.addEventListener('resize', resize);
 
   setInterval(function () {
-    ctx.fillStyle = 'rgba(10, 16, 30, 0.08)';  /* плавное затухание следов */
+    ctx.fillStyle = 'rgba(10, 16, 30, 0.08)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#00ff66';
     ctx.font = fontSize + 'px monospace';
@@ -189,6 +301,67 @@
 
   document.getElementById('pwd').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') check();
+  });
+
+  /* ===== РЕГИСТРАЦИЯ (демо, только localStorage) ===== */
+  var regBtn = document.getElementById('regBtn');
+  var regOverlay = document.getElementById('regOverlay');
+  var regError = document.getElementById('regError');
+
+  var profile = null;
+  try { profile = JSON.parse(localStorage.getItem('userProfile')) || null; }
+  catch (e) { profile = null; }
+
+  function updateRegBtn() {
+    if (profile) {
+      regBtn.textContent = profile.email;
+      regBtn.title = 'Перейти на страницу информации';
+    } else {
+      regBtn.textContent = 'Sign in';
+      regBtn.title = 'Registration';
+    }
+  }
+  updateRegBtn();
+
+  regBtn.addEventListener('click', function () {
+    if (profile) {
+      location.href = 'page3.html';
+    } else {
+      regOverlay.classList.add('open');
+      document.getElementById('regEmail').focus();
+    }
+  });
+
+  document.getElementById('regClose').addEventListener('click', function () {
+    regOverlay.classList.remove('open');
+    regError.textContent = '';
+  });
+
+  regOverlay.addEventListener('click', function (e) {
+    if (e.target === regOverlay) {
+      regOverlay.classList.remove('open');
+      regError.textContent = '';
+    }
+  });
+
+  document.getElementById('regSubmit').addEventListener('click', function () {
+    var email = document.getElementById('regEmail').value.trim();
+    var phone = document.getElementById('regPhone').value.trim();
+    var digits = phone.replace(/\D/g, '');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      regError.textContent = 'Некорректный email';
+      return;
+    }
+    if (digits.length < 10) {
+      regError.textContent = 'Некорректный номер телефона';
+      return;
+    }
+    profile = { email: email, phone: phone };
+    localStorage.setItem('userProfile', JSON.stringify(profile));
+    regOverlay.classList.remove('open');
+    regError.textContent = '';
+    updateRegBtn();
+    location.href = 'page3.html';
   });
 </script>
 </body>
